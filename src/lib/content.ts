@@ -18,7 +18,7 @@ export const site = {
     `I design and ship production systems across the stack — from LLM and voice pipelines to the APIs, infrastructure, and interfaces around them. ${yrs} years turning hard problems into simple, reliable products.`,
   ogDescription: "I build production AI, end to end.",
   tagline: "I build production AI, end to end.",
-  url: "https://kimo-nexus.vercel.app",
+  url: "https://harshan-aiyappa.vercel.app",
   email: "harshan.aiyappa@gmail.com", // personal contact (canonical)
   location: "Bangalore · Mysore, India · Remote",
   resume: "/resume.pdf",
@@ -30,7 +30,7 @@ export const site = {
 } as const;
 
 export const socials = [
-  { label: "GitHub", href: "https://github.com/Kimosabey" },
+  { label: "GitHub", href: "https://github.com/harshan-aiyappa" },
   { label: "LinkedIn", href: "https://linkedin.com/in/harshan-aiyappa" },
   { label: "X", href: "https://x.com/HarshanAiyappa" },
 ] as const;

@@ -4,7 +4,7 @@ Full-Stack AI Engineer portfolio with a grounded in-page assistant (⌘K → Ask
 only from the site's own data and can drive the page: filter the work archive, open a
 project, jump to a section.
 
-Live: [kimo-nexus.vercel.app](https://kimo-nexus.vercel.app)
+Live: [harshan-aiyappa.vercel.app](https://harshan-aiyappa.vercel.app)
 
 ![Next.js](https://img.shields.io/badge/Next.js-16-000000?style=flat-square&logo=nextdotjs&logoColor=white)
 ![React](https://img.shields.io/badge/React-19-149ECA?style=flat-square&logo=react&logoColor=white)
@@ -92,7 +92,7 @@ MIT License - See [LICENSE](./LICENSE) for details
 
 **Harshan Aiyappa**  
 Senior Full-Stack Engineer  
-📧 [GitHub](https://github.com/Kimosabey)
+📧 [GitHub](https://github.com/harshan-aiyappa)
 
 ---
 
