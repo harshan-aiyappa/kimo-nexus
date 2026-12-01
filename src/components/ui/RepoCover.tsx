@@ -5,7 +5,7 @@ type Lang = { name: string; pct: number };
 const repos = data.repos as Record<string, Lang[]>;
 
 /** The repo slug behind a project's GitHub URL, if any. */
-export const repoSlug = (p: Project) => p.url.match(/github\.com\/Kimosabey\/([\w.-]+)/)?.[1] ?? null;
+export const repoSlug = (p: Project) => p.url.match(/github\.com\/harshan-aiyappa\/([\w.-]+)/)?.[1] ?? null;
 
 // Single-hue ramp: parrot, yellow-green, muted parrot, neutral — dominant language first.
 const SHADE = ["var(--accent)", "var(--g2)", "color-mix(in srgb, var(--accent) 40%, var(--surface-2))", "color-mix(in srgb, var(--ink) 28%, var(--surface-2))"];
@@ -44,7 +44,7 @@ export function RepoCover({ project: p, index, compact }: { project: Project; in
                 </span>
               ))}
           </div>
-          {!compact && slug ? <div className="kn-cover-path">github.com/Kimosabey/{slug}</div> : null}
+          {!compact && slug ? <div className="kn-cover-path">github.com/harshan-aiyappa/{slug}</div> : null}
         </div>
       ) : null}
     </div>

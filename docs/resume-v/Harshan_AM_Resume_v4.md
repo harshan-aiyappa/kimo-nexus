@@ -2,7 +2,7 @@
 **Full Stack AI Engineer  ·  On-Prem & Agentic AI  ·  RAG · NLP · Voice AI  ·  Real-Time & IoT Systems**
 
 +91-9945472285  ·  harshan.aiyappa@gmail.com  ·  Bangalore · Mysore, India  ·  Remote
-linkedin.com/in/harshan-aiyappa  ·  github.com/Kimosabey  ·  kimo-nexus.vercel.app
+linkedin.com/in/harshan-aiyappa  ·  github.com/harshan-aiyappa  ·  harshan-aiyappa.vercel.app
 
 ---
 
@@ -77,31 +77,31 @@ TypeScript, and Python.
 
 ## OPEN-SOURCE PROJECTS
 
-**Nexus Swarm** · github.com/Kimosabey/nexus-swarm
+**Nexus Swarm** · github.com/harshan-aiyappa/nexus-swarm
 Stateful multi-agent research/synthesis engine on LangGraph (Manager-Worker: Orchestrator, Researcher,
 Writer, Reviewer) with Human-in-the-Loop `interrupt_before` breakpoints and PostgreSQL-checkpointed
 recovery. FastAPI + Next.js 14; Pydantic V2 typed state.
 
-**Grounded Voice Assistant** · github.com/Kimosabey/kimo-nexus · *live demo: kimo-nexus.vercel.app (⌘K → Ask)*
+**Grounded Voice Assistant** · github.com/harshan-aiyappa/kimo-nexus · *live demo: harshan-aiyappa.vercel.app (⌘K → Ask)*
 Retrieval-grounded assistant with voice I/O and page-level tool-calling. NDJSON token streaming from a
 Next.js route handler; browser-native STT/TTS via the Web Speech API (no vendor, no per-request cost);
 per-IP token bucket plus a daily budget guard; 3-model provider fallback so a retired model can't take it
 down; and a deterministic no-LLM retrieval path so it degrades instead of failing. Answers are
 constrained to a fixed knowledge base to prevent fabricated claims.
 
-**DocMind AI** · github.com/Kimosabey/docmind-ai
+**DocMind AI** · github.com/harshan-aiyappa/docmind-ai
 Hybrid RAG (dense + sparse) over uploaded docs — FastAPI, ChromaDB, Llama3; multi-doc ingestion,
 semantic chunking, query-time reranking.
 
-**LiveNexus AI** · github.com/Kimosabey/live-nexus-ai
+**LiveNexus AI** · github.com/harshan-aiyappa/live-nexus-ai
 Real-time speech intelligence — WebRTC → LiveKit SFU → Faster-Whisper worker with WebRTCVAD silence
 gating and adaptive model selection under CPU load; double-buffered live-transcription UI.
 
-**InferenceHub** · github.com/Kimosabey/inference-hub
+**InferenceHub** · github.com/harshan-aiyappa/inference-hub
 Polyglot inference gateway — Node.js (I/O, Zod validation, auth) + Python (PyTorch/Scikit-learn) over
 **gRPC + Protobuf** with shared `.proto` contracts; fully containerized.
 
-**VoiceSync AI** · github.com/Kimosabey/voicesync-ai
+**VoiceSync AI** · github.com/harshan-aiyappa/voicesync-ai
 Privacy-first offline transcription — React → pre-signed MinIO upload → FastAPI webhook →
 Faster-Whisper; fully air-gapped.
 

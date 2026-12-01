@@ -9,11 +9,11 @@ import { dirname, join } from "node:path";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const work = readFileSync(join(root, "src/lib/work.ts"), "utf8");
-const repos = [...new Set([...work.matchAll(/https:\/\/github\.com\/Kimosabey\/([\w.-]+)/g)].map((m) => m[1]))];
+const repos = [...new Set([...work.matchAll(/https:\/\/github\.com\/harshan-aiyappa\/([\w.-]+)/g)].map((m) => m[1]))];
 
 const out = {};
 for (const repo of repos) {
-  const res = await fetch(`https://api.github.com/repos/Kimosabey/${repo}/languages`, { headers: { "User-Agent": "kimo-nexus-sync", Accept: "application/vnd.github+json" } });
+  const res = await fetch(`https://api.github.com/repos/harshan-aiyappa/${repo}/languages`, { headers: { "User-Agent": "kimo-nexus-sync", Accept: "application/vnd.github+json" } });
   if (!res.ok) {
     console.error(`skip ${repo}: HTTP ${res.status}`);
     continue;
