@@ -79,8 +79,8 @@ TypeScript, and Python.
 
 **Nexus Swarm** · github.com/harshan-aiyappa/nexus-swarm
 Stateful multi-agent research/synthesis engine on LangGraph (Manager-Worker: Orchestrator, Researcher,
-Writer, Reviewer) with Human-in-the-Loop `interrupt_before` breakpoints and PostgreSQL-checkpointed
-recovery. FastAPI + Next.js 14; Pydantic V2 typed state.
+Writer, Reviewer) with Human-in-the-Loop `interrupt_before` breakpoints and checkpointed
+state. FastAPI + Next.js 14; Pydantic V2 typed state.
 
 **Grounded Voice Assistant** · github.com/harshan-aiyappa/kimo-nexus · *live demo: harshan-aiyappa.vercel.app (⌘K → Ask)*
 Retrieval-grounded assistant with voice I/O and page-level tool-calling. NDJSON token streaming from a
@@ -90,7 +90,7 @@ down; and a deterministic no-LLM retrieval path so it degrades instead of failin
 constrained to a fixed knowledge base to prevent fabricated claims.
 
 **DocMind AI** · github.com/harshan-aiyappa/docmind-ai
-Hybrid RAG (dense + sparse) over uploaded docs — FastAPI, ChromaDB, Llama3; multi-doc ingestion,
+RAG with dense vector retrieval over uploaded docs — FastAPI, ChromaDB, Llama3; multi-doc ingestion,
 semantic chunking, query-time reranking.
 
 **LiveNexus AI** · github.com/harshan-aiyappa/live-nexus-ai
@@ -98,11 +98,11 @@ Real-time speech intelligence — WebRTC → LiveKit SFU → Faster-Whisper work
 gating and adaptive model selection under CPU load; double-buffered live-transcription UI.
 
 **InferenceHub** · github.com/harshan-aiyappa/inference-hub
-Polyglot inference gateway — Node.js (I/O, Zod validation, auth) + Python (PyTorch/Scikit-learn) over
+Polyglot inference gateway — Node.js (Express I/O) + Python (NumPy model service) over
 **gRPC + Protobuf** with shared `.proto` contracts; fully containerized.
 
 **VoiceSync AI** · github.com/harshan-aiyappa/voicesync-ai
-Privacy-first offline transcription — React → pre-signed MinIO upload → FastAPI webhook →
+Privacy-first offline transcription — React → pre-signed MinIO upload → FastAPI endpoint →
 Faster-Whisper; fully air-gapped.
 
 ---
