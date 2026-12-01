@@ -355,17 +355,17 @@
     <section class="reveal">
       <div class="eyebrow"><span class="num">02</span><h2>Open-Source Projects</h2><span class="rule"></span></div>
       <div class="proj"><div class="pn">Nexus Swarm <a href="https://github.com/harshan-aiyappa/nexus-swarm">↗ repo</a></div>
-        <p>Stateful multi-agent engine on LangGraph (Manager-Worker) with Human-in-the-Loop breakpoints, PostgreSQL-checkpointed recovery; FastAPI + Next.js 14; Pydantic V2 typed state.</p></div>
+        <p>Stateful multi-agent engine on LangGraph (Manager-Worker) with Human-in-the-Loop breakpoints, checkpointed state; FastAPI + Next.js 14; Pydantic V2 typed state.</p></div>
       <div class="proj"><div class="pn">Grounded Voice Assistant <a href="https://github.com/harshan-aiyappa/kimo-nexus">↗ repo</a> <a href="https://harshan-aiyappa.vercel.app">↗ live demo (⌘K → Ask)</a></div>
         <p>Retrieval-grounded assistant with voice I/O and page-level tool-calling. NDJSON token streaming from a Next.js route handler; browser-native STT/TTS via the Web Speech API (no vendor, no per-request cost); per-IP token bucket plus a daily budget guard; 3-model provider fallback so a retired model can't take it down; deterministic no-LLM retrieval path so it degrades instead of failing. Answers constrained to a fixed knowledge base to prevent fabricated claims.</p></div>
       <div class="proj"><div class="pn">DocMind AI <a href="https://github.com/harshan-aiyappa/docmind-ai">↗ repo</a></div>
-        <p>Hybrid RAG (dense + sparse) — FastAPI, ChromaDB, Llama3; multi-doc ingestion, semantic chunking, query-time reranking.</p></div>
+        <p>RAG with dense vector retrieval — FastAPI, ChromaDB, Llama3; multi-doc ingestion, semantic chunking, query-time reranking.</p></div>
       <div class="proj"><div class="pn">LiveNexus AI <a href="https://github.com/harshan-aiyappa/live-nexus-ai">↗ repo</a></div>
         <p>Real-time speech — WebRTC → LiveKit SFU → Faster-Whisper with WebRTCVAD gating &amp; adaptive model selection; double-buffered live UI.</p></div>
       <div class="proj"><div class="pn">InferenceHub <a href="https://github.com/harshan-aiyappa/inference-hub">↗ repo</a></div>
-        <p>Polyglot inference gateway — Node.js (I/O, Zod, auth) + Python (PyTorch/Scikit) over <b>gRPC + Protobuf</b> with shared .proto contracts.</p></div>
+        <p>Polyglot inference gateway — Node.js (Express I/O) + Python (NumPy) over <b>gRPC + Protobuf</b> with shared .proto contracts.</p></div>
       <div class="proj"><div class="pn">VoiceSync AI <a href="https://github.com/harshan-aiyappa/voicesync-ai">↗ repo</a></div>
-        <p>Privacy-first offline transcription — React → pre-signed MinIO → FastAPI webhook → Faster-Whisper; fully air-gapped.</p></div>
+        <p>Privacy-first offline transcription — React → pre-signed MinIO → FastAPI endpoint → Faster-Whisper; fully air-gapped.</p></div>
     </section>
 
     <section class="reveal">
