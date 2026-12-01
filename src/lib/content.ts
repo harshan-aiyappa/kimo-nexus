@@ -3,11 +3,11 @@
 
 // Career start = first role (Veriteam, Feb 2021). The timeline is continuous from there
 // (freelance bridges Aug–Dec 2022), so years of experience is simply time since this date.
-// Computed at build time and floored to the half-year, so it never overstates, matches the
-// résumé's own "5.5 years" wording, and steps up by itself on the next deploy after each Feb/Aug.
+// Computed at build time and floored to the tenth of a year, so it never overstates, matches the
+// résumé's "5.8 years" (Dec 2026), and steps up by itself with each deploy.
 export const CAREER_START = "2021-02-01";
 const BUILT_AT = Number(process.env.KN_BUILD_TS) || Date.parse("2026-11-24");
-export const yearsExperience = Math.floor(((BUILT_AT - Date.parse(CAREER_START)) / (365.25 * 24 * 3600 * 1000)) * 2) / 2;
+export const yearsExperience = Math.floor(((BUILT_AT - Date.parse(CAREER_START)) / (365.25 * 24 * 3600 * 1000)) * 10) / 10;
 const yrs = `${yearsExperience}`;
 
 export const site = {
