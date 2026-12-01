@@ -18,6 +18,7 @@ node kimo-nexus/scripts/sync-portfolio-assets.mjs   # copy PNGs + rebuild <id>.w
 node kimo-nexus/scripts/audit-portfolio-assets.mjs  # missing/broken assets, dimension drift
 node kimo-nexus/scripts/doc-audit.mjs               # brief coverage vs work.ts + registry
 node kimo-nexus/scripts/sync-repo-languages.mjs     # snapshot real GitHub language %s → src/lib/repoLanguages.json (project covers)
+node kimo-nexus/scripts/check-models.mjs            # assistant model chain still live + free on OpenRouter? (exit 1 if not)
 ```
 
 ## Conventions

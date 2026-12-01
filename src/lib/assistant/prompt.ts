@@ -16,10 +16,13 @@ import { projects } from "@/lib/work";
  * action tag. Models that leak chain-of-thought into `content` are excluded —
  * several free reasoning models do, and it renders as gibberish to a visitor.
  */
+// Checked live against https://openrouter.ai/api/v1/models on 2026-12-01: laguna-xs-2.1 and
+// gpt-oss-20b free slugs were retired, and with a dead head model every request fell back to
+// local mode. Run `node scripts/check-models.mjs` before trusting this list again.
 const FALLBACK_CHAIN = [
-  "poolside/laguna-xs-2.1:free", // ~1s — a visitor is waiting, so speed leads
-  "google/gemma-4-26b-a4b-it:free", // ~3-20s, reliably well-formed
-  "openai/gpt-oss-20b:free", // best prose, slowest
+  "google/gemma-4-26b-a4b-it:free", // ~3-20s, reliably well-formed (measured on this prompt)
+  "google/gemma-4-31b-it:free", // same family and format, larger
+  "nvidia/nemotron-3.5-lightning:free", // fast fallback; not yet measured on this prompt
 ];
 
 /**
