@@ -50,7 +50,7 @@ JOBS = [
 FACTS = [
     # Official name only, by preference — the family-name form is not asserted here
     # because it appears in the PDF solely inside the LinkedIn and email addresses.
-    "Harshan A M", "5.5 years", "Bangalore", "Mysore",
+    "Harshan A M", "5.8 years", "Bangalore", "Mysore",
     "Lingotran", "Veriteam", "Freelance",
     "Graylinx", "OMNYX", "THERMYNX",
     "Vidya Vikas College, University of Mysore", "NIE Institute of Technology",

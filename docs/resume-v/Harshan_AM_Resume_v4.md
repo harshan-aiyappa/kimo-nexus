@@ -8,7 +8,7 @@ linkedin.com/in/harshan-aiyappa  ·  github.com/harshan-aiyappa  ·  harshan-aiy
 
 ## SUMMARY
 
-Full Stack AI Engineer with **5.5 years** shipping AI-powered, real-time, and scalable systems across
+Full Stack AI Engineer with **5.8 years** shipping AI-powered, real-time, and scalable systems across
 EdTech, Industrial IoT, AgriTech, and enterprise tooling for aerospace manufacturing. Depth in LLM
 systems and RAG (naive → agentic), on-prem / air-gapped agentic AI (LangGraph, PydanticAI, MCP, local
 LLMs), NLP, Voice AI (ASR/TTS), and data-intensive architectures (Kafka, TimescaleDB, time-series).
