@@ -160,7 +160,7 @@ export async function POST(req: Request) {
   const key = process.env.OPENROUTER_API_KEY?.trim();
   if (!key) return serveLocal(question, "Answered instantly from this page's own data.", started);
 
-  const verdict = take(clientIp(req));
+  const verdict = await take(clientIp(req));
   if (!verdict.ok && verdict.reason === "throttled") {
     return json({ ok: false, throttled: true, retryAfterSec: verdict.retryAfterSec, error: `One moment — try again in ${verdict.retryAfterSec}s.` }, 429);
   }
@@ -203,14 +203,14 @@ export async function POST(req: Request) {
     });
   } catch (err) {
     console.error("[ask] provider unreachable:", err);
-    refund();
+    await refund();
     return serveLocal(question, "Answered from this page's own data (the AI model didn't respond).", started);
   }
 
   // 401 bad key · 402 out of credit · 429 provider rate limit · 404 model retired.
   if (!res.ok || !res.body) {
     console.error("[ask] provider rejected:", res.status, await res.text().catch(() => ""));
-    refund();
+    await refund();
     return serveLocal(question, "Answered from this page's own data (the AI model is unavailable).", started);
   }
 
