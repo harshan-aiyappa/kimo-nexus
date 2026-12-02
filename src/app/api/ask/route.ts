@@ -42,7 +42,7 @@ const PROVIDER_TIMEOUT_MS = 45_000;
 type Frame =
   | { t: "meta"; mode: Mode; model: string | null; remaining: number }
   | { t: "delta"; v: string }
-  | { t: "done"; mode: Mode; action: SiteAction | null; projectIds: string[]; ms: number; tokens?: number; note?: string; model?: string | null };
+  | { t: "done"; mode: Mode; action: SiteAction | null; projectIds: string[]; ms: number; tokens?: number; note?: string; model?: string | null; fallbackReason?: string };
 
 type Mode = "llm" | "local";
 
@@ -229,6 +229,11 @@ export async function POST(req: Request) {
     let firstTokenAt: number | undefined;
     // Fallback routing means the responder may not be the model we asked for.
     let servedBy: string | null = null;
+    // Why a stream ended. OpenRouter reports mid-stream failures (rate limits, provider errors)
+    // as an `error` chunk after the 200, so `res.ok` alone can't catch them.
+    let finishReason: string | undefined;
+    let streamError: string | undefined;
+    let reasoningChars = 0; // hidden reasoning still spends max_tokens
 
     const flush = () => {
       const { text } = parseReply(acc);
@@ -266,6 +271,15 @@ export async function POST(req: Request) {
               if (typeof chunk?.usage?.completion_tokens === "number") outputTokens = chunk.usage.completion_tokens;
               if (typeof chunk?.usage?.cost === "number") costUsd = chunk.usage.cost;
               if (!servedBy && typeof chunk?.model === "string") servedBy = chunk.model;
+              const reason = chunk?.choices?.[0]?.finish_reason;
+              if (typeof reason === "string" && reason) finishReason = reason;
+              const reasoning = chunk?.choices?.[0]?.delta?.reasoning;
+              if (typeof reasoning === "string") reasoningChars += reasoning.length;
+              if (chunk?.error) {
+                const code = chunk.error.code ?? "";
+                const message = String(chunk.error.message ?? "provider error").slice(0, 200);
+                streamError = code ? `${code}: ${message}` : message;
+              }
             } catch {
               /* partial or non-JSON frame — the next read completes it */
             }
@@ -292,18 +306,33 @@ export async function POST(req: Request) {
       inputTokens,
       outputTokens,
       costUsd,
+      finishReason,
+      reasoningChars,
+      error: streamError ?? (text ? undefined : `empty output (finish_reason: ${finishReason ?? "none"})`),
     };
 
     // Provider returned 200 but produced nothing — still owe the visitor an answer.
     if (!text) {
+      // Short, non-sensitive code so a failed answer explains itself (no provider message text).
+      const fallbackReason = streamError ? `provider_error:${streamError.split(":")[0]}` : finishReason ?? "no_finish_reason";
+      console.error("[ask] empty model output:", {
+        model: servedBy ?? model,
+        finishReason,
+        streamError,
+        reasoningChars,
+        outputTokens,
+      });
       const local = localAnswer(question);
       send({ t: "delta", v: local.text });
-      send({ t: "done", mode: "local", action: validateAction(local.action), projectIds: local.projectIds, ms: Date.now() - started, note: "Model returned nothing — answered from the site's own data." });
+      send({ t: "done", mode: "local", action: validateAction(local.action), projectIds: local.projectIds, ms: Date.now() - started, note: "Model returned nothing — answered from the site's own data.", fallbackReason });
       // Sent after the response finishes, so tracking never delays the visitor.
       after(() => captureAiGeneration(generation));
       emitPostHogLog("assistant_local_response_served", {
         response_mode: "provider_empty_fallback",
         latency_ms: Date.now() - started,
+        fallback_reason: fallbackReason,
+        reasoning_chars: reasoningChars,
+        ...(servedBy ? { model: servedBy } : {}),
       });
       schedulePostHogLogFlush();
       return;
@@ -311,7 +340,7 @@ export async function POST(req: Request) {
 
     send({ t: "done", mode: "llm", action: validateAction(action), projectIds: citedProjects(text), ms: Date.now() - started, tokens, model: servedBy ?? model });
     // Sent after the response finishes, so tracking never delays the visitor.
-      after(() => captureAiGeneration(generation));
+    after(() => captureAiGeneration(generation));
     emitPostHogLog("assistant_response_completed", {
       response_mode: "llm",
       latency_ms: Date.now() - started,
