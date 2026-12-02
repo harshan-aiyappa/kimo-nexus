@@ -1,0 +1,80 @@
+# Nightly: is every model in the Ask AI fallback chain still live, free, and able to run
+# with reasoning off? Free OpenRouter slugs get retired or go paid without notice, and a
+# dead chain silently drops the assistant to local answers.
+#
+# On failure: opens an issue (or comments on the open one). On recovery: closes it.
+# Public repo, so GitHub Actions minutes are free.
+name: model-health
+
+on:
+  schedule:
+    - cron: "17 3 * * *" # 03:17 UTC daily (08:47 IST)
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - src/lib/assistant/prompt.ts
+      - scripts/check-models.mjs
+      - .github/workflows/model-health.yml
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: model-health
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Check model chain
+        id: check
+        run: |
+          set +e
+          node scripts/check-models.mjs > report.txt 2>&1
+          code=$?
+          cat report.txt
+          echo "failed=$([ $code -ne 0 ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+
+      - name: Open or update the issue
+        if: steps.check.outputs.failed == 'true' && github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          title="Ask AI model chain: a model is dead"
+          {
+            echo "The nightly check found a model in \`FALLBACK_CHAIN\` (src/lib/assistant/prompt.ts) that is retired, no longer free, or forces reasoning on."
+            echo
+            echo '```'
+            cat report.txt
+            echo '```'
+            echo
+            echo "Fix: replace the DEAD slug, then run \`npm run check:models\`. Run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          } > body.md
+          num=$(gh issue list --state open --search "in:title \"$title\"" --json number --jq '.[0].number // empty')
+          if [ -n "$num" ]; then
+            gh issue comment "$num" --body-file body.md
+          else
+            gh issue create --title "$title" --body-file body.md
+          fi
+
+      - name: Close the issue on recovery
+        if: steps.check.outputs.failed == 'false' && github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          title="Ask AI model chain: a model is dead"
+          for num in $(gh issue list --state open --search "in:title \"$title\"" --json number --jq '.[].number'); do
+            gh issue close "$num" --comment "Chain healthy again: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          done
+
+      - name: Fail the run if the chain is broken
+        if: steps.check.outputs.failed == 'true'
+        run: exit 1
