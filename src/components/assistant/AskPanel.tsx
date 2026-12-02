@@ -22,7 +22,17 @@ type Turn = {
   /** Server trace id for model answers; links feedback to the $ai_generation in PostHog. */
   traceId?: string;
   rating?: 1 | -1;
+  /** The chain head the server asked for; differs from `model` when OpenRouter fell back. */
+  requestedModel?: string | null;
+  ttftMs?: number;
+  inputTokens?: number;
+  outputTokens?: number;
+  costUsd?: number;
+  fallbackReason?: string;
 };
+
+const shortModel = (m?: string | null) => (m ? m.replace(/:free$/, "").split("/").pop() : "");
+const num = (v: unknown) => (typeof v === "number" ? v : undefined);
 
 const byId = new Map(projects.map((p) => [p.id, p]));
 
@@ -52,6 +62,47 @@ const iconBtn: React.CSSProperties = {
 };
 
 const metaText: React.CSSProperties = { fontFamily: "var(--fm)", fontSize: 10.5, color: "var(--muted)", letterSpacing: ".04em" };
+
+/**
+ * "How this answer was made": the per-answer trace a visitor can open. Everything shown is what
+ * actually ran (from the server's done frame), not a description of what should have run.
+ */
+function HowItWasMade({ turn: t }: { turn: Turn }) {
+  const usedModel = t.mode === "llm" && t.model;
+  const fellBack = usedModel && t.requestedModel && t.requestedModel !== t.model;
+  const cited = (t.projectIds ?? []).map((id) => byId.get(id)?.title).filter(Boolean) as string[];
+  const rows: [string, string][] = [
+    ["Answered by", usedModel ? `AI model · ${shortModel(t.model)}` : "This site's own data (no model)"],
+  ];
+  if (fellBack) rows.push(["Routing", `Asked ${shortModel(t.requestedModel)} first; OpenRouter's fallback chain served ${shortModel(t.model)}`]);
+  if (!usedModel && (t.fallbackReason || t.note)) rows.push(["Why no model", t.fallbackReason ? `${t.note ?? "Model unavailable"} (${t.fallbackReason})` : t.note ?? ""]);
+  rows.push(["Speed", t.ttftMs !== undefined ? `first words in ${t.ttftMs} ms · full answer in ${t.ms} ms` : `${t.ms} ms`]);
+  if (t.inputTokens !== undefined || t.outputTokens !== undefined) rows.push(["Tokens", `${t.inputTokens ?? "?"} in · ${t.outputTokens ?? "?"} out`]);
+  rows.push(["Cost", usedModel ? `$${(t.costUsd ?? 0).toFixed(4)} (free model)` : "$0 (no model call)"]);
+  rows.push(["Grounding", cited.length ? `Cites ${cited.join(", ")}; facts come only from this site` : "Facts come only from this site (résumé + project cards); no web search"]);
+  if (t.traceId) rows.push(["Trace", t.traceId.slice(0, 8)]);
+
+  return (
+    <details
+      className="kn-ask-how"
+      onToggle={(e) => {
+        if ((e.currentTarget as HTMLDetailsElement).open && posthog.__loaded) {
+          posthog.capture("assistant_trace_viewed", { response_mode: t.mode ?? "unknown", fell_back: Boolean(fellBack), ...(t.traceId ? { $ai_trace_id: t.traceId } : {}) });
+        }
+      }}
+    >
+      <summary style={metaText}>How this answer was made</summary>
+      <dl>
+        {rows.map(([k, v]) => (
+          <div key={k}>
+            <dt>{k}</dt>
+            <dd>{v}</dd>
+          </div>
+        ))}
+      </dl>
+    </details>
+  );
+}
 
 export function AskPanel({ onOpenProject, onAction, onClose, initialQuestion }: { onOpenProject: (p: Project) => void; onAction: (a: SiteAction) => void; onClose: () => void; initialQuestion?: string }) {
   const [turns, setTurns] = useState<Turn[]>([]);
@@ -175,7 +226,7 @@ export function AskPanel({ onOpenProject, onAction, onClose, initialQuestion }: 
               const model = f.model as string | null;
               const mode = f.mode as Turn["mode"];
               if (typeof f.remaining === "number") setRemaining(f.remaining);
-              patch((t) => ({ ...t, mode, model }));
+              patch((t) => ({ ...t, mode, model, requestedModel: model }));
             } else if (f.t === "delta") {
               const v = String(f.v ?? "");
               spoken += v;
@@ -196,6 +247,11 @@ export function AskPanel({ onOpenProject, onAction, onClose, initialQuestion }: 
                 projectIds,
                 action,
                 traceId: typeof f.traceId === "string" ? f.traceId : undefined,
+                ttftMs: num(f.ttftMs),
+                inputTokens: num(f.inputTokens),
+                outputTokens: num(f.outputTokens),
+                costUsd: num(f.costUsd),
+                fallbackReason: typeof f.fallbackReason === "string" ? f.fallbackReason : undefined,
               }));
             }
           }
@@ -325,6 +381,8 @@ export function AskPanel({ onOpenProject, onAction, onClose, initialQuestion }: 
               ) : null}
 
               {t.note ? <p style={{ ...metaText, margin: "9px 0 0" }}>{t.note}</p> : null}
+
+              {t.ms !== undefined ? <HowItWasMade turn={t} /> : null}
 
               {t.ms !== undefined ? (
                 <div className="kn-ask-rate" role="group" aria-label="Was this answer helpful?">

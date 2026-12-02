@@ -42,7 +42,7 @@ const PROVIDER_TIMEOUT_MS = 45_000;
 type Frame =
   | { t: "meta"; mode: Mode; model: string | null; remaining: number }
   | { t: "delta"; v: string }
-  | { t: "done"; mode: Mode; action: SiteAction | null; projectIds: string[]; ms: number; tokens?: number; note?: string; model?: string | null; fallbackReason?: string; traceId?: string };
+  | { t: "done"; mode: Mode; action: SiteAction | null; projectIds: string[]; ms: number; tokens?: number; note?: string; model?: string | null; fallbackReason?: string; traceId?: string; ttftMs?: number; inputTokens?: number; outputTokens?: number; costUsd?: number };
 
 type Mode = "llm" | "local";
 
@@ -341,7 +341,13 @@ export async function POST(req: Request) {
       return;
     }
 
-    send({ t: "done", mode: "llm", action: validateAction(action), projectIds: citedProjects(text), ms: Date.now() - started, tokens, model: servedBy ?? model, traceId });
+    send({ t: "done", mode: "llm", action: validateAction(action), projectIds: citedProjects(text), ms: Date.now() - started, tokens, model: servedBy ?? model, traceId,
+      // Per-answer transparency ("How this answer was made" in the Ask panel).
+      ...(firstTokenAt ? { ttftMs: firstTokenAt - providerStarted } : {}),
+      ...(inputTokens !== undefined ? { inputTokens } : {}),
+      ...(outputTokens !== undefined ? { outputTokens } : {}),
+      costUsd: costUsd ?? 0,
+    });
     // Sent after the response finishes, so tracking never delays the visitor.
     after(() => captureAiGeneration(generation));
     emitPostHogLog("assistant_response_completed", {

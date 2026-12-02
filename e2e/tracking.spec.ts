@@ -125,3 +125,38 @@ test("Ask answer from a model: 👎 is attached to its trace as $ai_metric", asy
   expect(metric.$ai_metric_value).toBe(-1);
   expect(ph.find("assistant_feedback")!.properties.$ai_trace_id).toBe(traceId);
 });
+
+test("'How this answer was made' shows what actually ran, and opening it is tracked", async ({ page }) => {
+  const ph = await capturePostHog(page);
+  await page.route("**/api/ask", (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "application/x-ndjson",
+      body:
+        [
+          { t: "meta", mode: "llm", model: "google/gemma-head:free", remaining: 30 },
+          { t: "delta", v: "DataQuarantine is his Kafka dead-letter pipeline." },
+          {
+            t: "done", mode: "llm", action: null, projectIds: ["data-quarantine"], ms: 640, tokens: 3700,
+            model: "nvidia/nemotron-fallback:free", traceId: "abcdef12-0000-4000-8000-000000000000",
+            ttftMs: 210, inputTokens: 3600, outputTokens: 100, costUsd: 0,
+          },
+        ].map((f) => JSON.stringify(f)).join("\n") + "\n",
+    }),
+  );
+  await page.goto("/");
+  const input = await openAsk(page);
+  await input.fill("Kafka?");
+  await input.press("Enter");
+
+  await page.getByText("How this answer was made").first().click();
+  const panel = page.locator(".kn-ask-how dl").first();
+  await expect(panel).toContainText("AI model · nemotron-fallback");
+  await expect(panel).toContainText("Asked gemma-head first; OpenRouter's fallback chain served nemotron-fallback");
+  await expect(panel).toContainText("first words in 210 ms · full answer in 640 ms");
+  await expect(panel).toContainText("3600 in · 100 out");
+  await expect(panel).toContainText("$0.0000 (free model)");
+  await expect(panel).toContainText("abcdef12");
+  await expect.poll(() => ph.find("assistant_trace_viewed"), { timeout: 10_000 }).toBeTruthy();
+  expect(ph.find("assistant_trace_viewed")!.properties.fell_back).toBe(true);
+});

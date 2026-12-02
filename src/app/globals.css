@@ -557,6 +557,16 @@ textarea.kn-field { resize: vertical; min-height: 110px; }
 .kn-ask-chip:hover { border-color: var(--accent); }
 .kn-ask-go { display: inline-flex; align-items: center; gap: 6px; margin-top: 11px; font-family: inherit; font-size: 12.5px; font-weight: 500; color: var(--accent); background: none; border: 0; padding: 0; cursor: pointer; }
 .kn-ask-go:hover { text-decoration: underline; text-underline-offset: 3px; }
+.kn-ask-how { margin-top: 9px; }
+.kn-ask-how > summary { cursor: pointer; list-style: none; display: inline-flex; align-items: center; gap: 6px; }
+.kn-ask-how > summary::-webkit-details-marker { display: none; }
+.kn-ask-how > summary::before { content: "+"; font-family: var(--fm); }
+.kn-ask-how[open] > summary::before { content: "\2212"; }
+.kn-ask-how > summary:hover, .kn-ask-how > summary:focus-visible { color: var(--ink); }
+.kn-ask-how dl { margin: 8px 0 0; padding: 10px 12px; display: grid; gap: 6px; border: 1px solid var(--hairline); border-radius: 10px; background: var(--surface-2); }
+.kn-ask-how dl > div { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 10px; }
+.kn-ask-how dt { font-family: var(--fm); font-size: 10.5px; letter-spacing: .04em; color: var(--muted); }
+.kn-ask-how dd { margin: 0; font-size: 12.5px; line-height: 1.5; color: var(--ink-2); overflow-wrap: anywhere; }
 .kn-ask-rate { display: flex; align-items: center; gap: 6px; margin-top: 9px; }
 .kn-ask-rate button:hover, .kn-ask-rate button:focus-visible { color: var(--ink) !important; border-color: var(--ink-3, var(--muted)); }
 
