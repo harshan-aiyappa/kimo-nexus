@@ -1,4 +1,4 @@
-import type { Project } from "@/lib/work";
+import { featuredProjects, projects, type Project } from "@/lib/work";
 import data from "@/lib/repoLanguages.json";
 
 type Lang = { name: string; pct: number };
@@ -7,8 +7,17 @@ const repos = data.repos as Record<string, Lang[]>;
 /** The repo slug behind a project's GitHub URL, if any. */
 export const repoSlug = (p: Project) => p.url.match(/github\.com\/harshan-aiyappa\/([\w.-]+)/)?.[1] ?? null;
 
-// Grey ramp, darkest first: dominant language gets full ink.
-const SHADE = ["var(--accent)", "var(--muted)", "color-mix(in srgb, var(--accent) 40%, var(--surface-2))", "color-mix(in srgb, var(--ink) 28%, var(--surface-2))"];
+// Grey ramp, darkest first: the dominant language gets full ink.
+const SHADE = ["var(--ink)", "color-mix(in srgb, var(--ink) 62%, var(--surface-2))", "color-mix(in srgb, var(--ink) 38%, var(--surface-2))", "color-mix(in srgb, var(--ink) 20%, var(--surface-2))"];
+
+// Background texture, cycled by the project's position (featured order first) so neighbouring
+// gallery cards never share one, and a project looks the same in the gallery, archive and modal.
+const PATTERNS = ["grid", "dots", "diag", "scan", "rings"] as const;
+const patternFor = (p: Project) => {
+  const f = featuredProjects.findIndex((x) => x.title === p.title);
+  const i = f >= 0 ? f : projects.findIndex((x) => x.title === p.title);
+  return PATTERNS[Math.max(i, 0) % PATTERNS.length];
+};
 
 /**
  * Typographic project cover built from real data: title, category, repo path and the repo's
@@ -20,7 +29,7 @@ export function RepoCover({ project: p, index, compact }: { project: Project; in
   const slug = repoSlug(p);
   const langs = (slug && repos[slug]) || [];
   return (
-    <div className={compact ? "kn-cover kn-cover--compact" : "kn-cover"} aria-hidden="true">
+    <div className={compact ? "kn-cover kn-cover--compact" : "kn-cover"} data-pat={patternFor(p)} aria-hidden="true">
       <div className="kn-cover-top">
         <span>{p.category}</span>
         {index !== undefined ? <span className="kn-cover-no">{String(index + 1).padStart(2, "0")}</span> : null}
