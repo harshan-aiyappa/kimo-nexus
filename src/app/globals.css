@@ -124,10 +124,12 @@ img { display: block; max-width: 100%; }
 .kn-btn:hover svg.kn-arrow { transform: translateX(3px); }
 
 /* Chips */
-.kn-chip { display: inline-flex; align-items: center; font-family: var(--fm); font-size: 11.5px; color: var(--ink-2); border: 1px solid var(--hairline); border-radius: 999px; padding: 4px 11px; white-space: nowrap; }
+/* Static tags are flat grey labels; only things you can press are pills with a border. */
+.kn-chip { display: inline-flex; align-items: center; font-family: var(--fm); font-size: 11.5px; color: var(--ink-2); background: var(--accent-soft); border: 0; border-radius: 6px; padding: 4px 9px; white-space: nowrap; }
 
 /* Live dot */
-.kn-avail-dot { position: relative; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); flex-shrink: 0; }
+/* "Live" without green: a filled dot inside a ring, with a ping. */
+.kn-avail-dot { position: relative; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 2px var(--canvas), 0 0 0 3px var(--ink); margin: 0 3px; flex-shrink: 0; }
 .kn-avail-dot::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: var(--accent); animation: kn-ping 2s cubic-bezier(0, 0, .2, 1) infinite; }
 
 /* Waveform bars — CSS-driven so SSR/CSR markup matches (hydration-stable). */
@@ -424,7 +426,7 @@ html.dark .kn-thumb--color, html.dark .kn-gcard:hover .kn-thumb, html.dark .kn-r
 .kn-rows { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--hairline); }
 .kn-row { position: relative; border-bottom: 1px solid var(--hairline); }
 .kn-row-btn { position: relative; isolation: isolate; width: 100%; display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: 4px 16px; align-items: center; padding: 18px 4px; background: transparent; border: 0; color: inherit; text-align: left; cursor: pointer; font: inherit; }
-.kn-row-btn::before { content: ""; position: absolute; inset: 0; background: var(--surface); transform: scaleY(0); transform-origin: bottom; transition: transform .45s var(--ease); z-index: -1; }
+.kn-row-btn::before { content: ""; position: absolute; inset: 0; background: var(--accent-soft); box-shadow: inset 2px 0 0 var(--ink); transform: scaleY(0); transform-origin: bottom; transition: transform .45s var(--ease); z-index: -1; }
 .kn-row:hover .kn-row-btn::before, .kn-row-btn:focus-visible::before { transform: scaleY(1); }
 .kn-row-no { font-family: var(--fm); font-size: 11.5px; color: var(--muted); }
 .kn-row-title { font-family: var(--fd); font-weight: 500; font-size: clamp(18px, 2vw, 26px); letter-spacing: -.03em; transition: transform .45s var(--ease), color .3s; }
@@ -464,8 +466,7 @@ html.dark .kn-thumb--color, html.dark .kn-gcard:hover .kn-thumb, html.dark .kn-r
 .kn-stack-row h3 { margin: 0; display: flex; align-items: baseline; justify-content: space-between; font-family: var(--fd); font-weight: 500; font-size: 20px; letter-spacing: -.02em; }
 .kn-stack-row h3 small { font-family: var(--fm); font-size: 11.5px; color: var(--muted); font-weight: 400; }
 .kn-stack-chips { display: flex; flex-wrap: wrap; gap: 8px; }
-.kn-stack-chips .kn-chip { font-size: 12.5px; padding: 6px 13px; transition: border-color .25s, color .25s; }
-.kn-stack-chips .kn-chip:hover { border-color: var(--accent); color: var(--ink); }
+.kn-stack-chips .kn-chip { font-size: 12.5px; padding: 6px 11px; }
 .kn-chip-n { margin-left: 5px; font-size: 9.5px; color: var(--accent); vertical-align: super; line-height: 0; }
 @media (min-width: 720px) { .kn-stack { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 1100px) { .kn-stack { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
