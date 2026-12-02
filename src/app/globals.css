@@ -557,6 +557,8 @@ textarea.kn-field { resize: vertical; min-height: 110px; }
 .kn-ask-chip:hover { border-color: var(--accent); }
 .kn-ask-go { display: inline-flex; align-items: center; gap: 6px; margin-top: 11px; font-family: inherit; font-size: 12.5px; font-weight: 500; color: var(--accent); background: none; border: 0; padding: 0; cursor: pointer; }
 .kn-ask-go:hover { text-decoration: underline; text-underline-offset: 3px; }
+.kn-ask-rate { display: flex; align-items: center; gap: 6px; margin-top: 9px; }
+.kn-ask-rate button:hover, .kn-ask-rate button:focus-visible { color: var(--ink) !important; border-color: var(--ink-3, var(--muted)); }
 
 /* Skeletons — image wells shimmer until the (opaque) image paints over them; the
    assistant shows shimmering lines until its first token. Static under reduced motion. */

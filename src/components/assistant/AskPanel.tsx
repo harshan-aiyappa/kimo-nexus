@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ArrowRight, CornerDownLeft, Loader2, Mic, Square, Volume2, VolumeX } from "lucide-react";
+import { ArrowRight, CornerDownLeft, Loader2, Mic, Square, ThumbsDown, ThumbsUp, Volume2, VolumeX } from "lucide-react";
 import { assistant, sections } from "@/lib/content";
 import { projects, type Project } from "@/lib/work";
 import type { SiteAction } from "@/lib/assistant/prompt";
@@ -19,6 +19,9 @@ type Turn = {
   note?: string;
   projectIds?: string[];
   action?: SiteAction | null;
+  /** Server trace id for model answers; links feedback to the $ai_generation in PostHog. */
+  traceId?: string;
+  rating?: 1 | -1;
 };
 
 const byId = new Map(projects.map((p) => [p.id, p]));
@@ -192,6 +195,7 @@ export function AskPanel({ onOpenProject, onAction, onClose, initialQuestion }: 
                 note: typeof f.note === "string" ? f.note : undefined,
                 projectIds,
                 action,
+                traceId: typeof f.traceId === "string" ? f.traceId : undefined,
               }));
             }
           }
@@ -221,6 +225,27 @@ export function AskPanel({ onOpenProject, onAction, onClose, initialQuestion }: 
   useEffect(() => {
     askRef.current = ask;
   }, [ask]);
+
+  /** One rating per answer. Sent only if PostHog is loaded; never blocks the UI. */
+  const rate = useCallback(
+    (index: number, rating: 1 | -1) => {
+      const turn = turns[index];
+      if (!turn || turn.rating) return;
+      setTurns((prev) => prev.map((t, i) => (i === index ? { ...t, rating } : t)));
+      if (!posthog.__loaded) return;
+      const props = {
+        response_mode: turn.mode ?? "unknown",
+        model: turn.model ?? null,
+        ...(turn.traceId ? { $ai_trace_id: turn.traceId } : {}),
+        ...(conversationIdRef.current ? { $ai_session_id: conversationIdRef.current } : {}),
+      };
+      // Named event for product analytics (funnels, dashboards).
+      posthog.capture("assistant_feedback", { ...props, rating });
+      // AI observability: attaches the score to the trace that produced the answer.
+      if (turn.traceId) posthog.capture("$ai_metric", { ...props, $ai_metric_name: "user_rating", $ai_metric_value: rating });
+    },
+    [turns],
+  );
 
   // Opened from the hero Ask bar with a question already chosen: ask it once on mount.
   // Runs after the ref effect above, so askRef already points at the live `ask`.
@@ -300,6 +325,27 @@ export function AskPanel({ onOpenProject, onAction, onClose, initialQuestion }: 
               ) : null}
 
               {t.note ? <p style={{ ...metaText, margin: "9px 0 0" }}>{t.note}</p> : null}
+
+              {t.ms !== undefined ? (
+                <div className="kn-ask-rate" role="group" aria-label="Was this answer helpful?">
+                  {t.rating ? (
+                    <span style={metaText}>Thanks for the feedback.</span>
+                  ) : (
+                    ([1, -1] as const).map((r) => (
+                      <button
+                        key={r}
+                        type="button"
+                        aria-label={r === 1 ? "Helpful answer" : "Not helpful"}
+                        title={r === 1 ? "Helpful" : "Not helpful"}
+                        onClick={() => rate(i, r)}
+                        style={{ ...iconBtn, width: 28, height: 28, borderRadius: 8, color: "var(--muted)" }}
+                      >
+                        {r === 1 ? <ThumbsUp size={13} strokeWidth={2} /> : <ThumbsDown size={13} strokeWidth={2} />}
+                      </button>
+                    ))
+                  )}
+                </div>
+              ) : null}
             </div>
           ),
         )}

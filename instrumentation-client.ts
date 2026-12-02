@@ -17,6 +17,22 @@ if (token && host) {
     capture_exceptions: true,
     debug: process.env.NODE_ENV === "development",
   });
+
+  // Résumé downloads: the strongest hiring signal on the site. One delegated listener covers
+  // every download link (hero, nav, about, experience) without touching server components.
+  document.addEventListener(
+    "click",
+    (e) => {
+      const link = (e.target as Element | null)?.closest?.("a[download]");
+      const href = link?.getAttribute("href") ?? "";
+      if (!link || !href.toLowerCase().endsWith(".pdf")) return;
+      posthog.capture("resume_downloaded", {
+        file: href.split("/").pop(),
+        placement: link.closest("section[id], header, nav, footer")?.getAttribute("id") ?? link.closest("header, nav, footer")?.tagName.toLowerCase() ?? "page",
+      });
+    },
+    { capture: true },
+  );
 } else if (process.env.NODE_ENV === "development") {
   const missingVariable = token ? "NEXT_PUBLIC_POSTHOG_HOST" : "NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN";
   console.error(

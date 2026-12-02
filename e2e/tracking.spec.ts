@@ -1,0 +1,127 @@
+import { test, expect, type Page, type Request } from "@playwright/test";
+import { gunzipSync } from "node:zlib";
+
+type PHEvent = { event: string; properties: Record<string, unknown> };
+
+/** Decodes a posthog-js capture request: gzip-js, base64 form body, or plain JSON. */
+function decode(req: Request): PHEvent[] {
+  const buf = req.postDataBuffer();
+  if (!buf?.length) return [];
+  let text: string;
+  try {
+    text = gunzipSync(buf).toString("utf8");
+  } catch {
+    text = buf.toString("utf8");
+    if (text.startsWith("data=")) {
+      text = Buffer.from(decodeURIComponent(text.slice(5)), "base64").toString("utf8");
+    }
+  }
+  try {
+    const json = JSON.parse(text);
+    const list = Array.isArray(json) ? json : Array.isArray(json.batch) ? json.batch : [json];
+    return list.filter((e: PHEvent) => e && typeof e.event === "string");
+  } catch {
+    return [];
+  }
+}
+
+/** Intercepts PostHog traffic in the browser; nothing reaches the real project. */
+async function capturePostHog(page: Page) {
+  const events: PHEvent[] = [];
+  const hosts: string[] = [];
+  await page.route(/\/ingest\//, async (route) => {
+    const req = route.request();
+    hosts.push(new URL(req.url()).host);
+    events.push(...decode(req));
+    const isScript = /\/ingest\/(static|array)\//.test(req.url());
+    await route.fulfill(isScript ? { status: 200, contentType: "application/javascript", body: "" } : { status: 200, contentType: "application/json", body: "{}" });
+  });
+  // A direct call to PostHog would bypass the first-party proxy: fail loudly if one happens.
+  await page.route(/posthog\.com/, (route) => {
+    hosts.push(new URL(route.request().url()).host);
+    return route.abort();
+  });
+  const names = () => events.map((e) => e.event);
+  const find = (name: string) => events.find((e) => e.event === name);
+  return { events, hosts, names, find };
+}
+
+async function openAsk(page: Page) {
+  const ask = page.getByRole("button", { name: "Ask the portfolio assistant (Command K)" });
+  await ask.waitFor({ state: "visible", timeout: 20_000 });
+  await ask.click();
+  return page.getByPlaceholder(/Ask about the work/i);
+}
+
+test("page view goes through the /ingest proxy and stores nothing on the device", async ({ page, context }) => {
+  const ph = await capturePostHog(page);
+  await page.goto("/");
+  await expect.poll(ph.names, { timeout: 15_000 }).toContain("$pageview");
+
+  expect(ph.hosts.every((h) => h.startsWith("localhost"))).toBe(true);
+  expect(await context.cookies()).toEqual([]);
+  const stored = await page.evaluate(() => Object.keys(localStorage).concat(Object.keys(sessionStorage)));
+  expect(stored.filter((k) => /ph_|posthog/i.test(k))).toEqual([]);
+});
+
+test("résumé download is tracked", async ({ page }) => {
+  const ph = await capturePostHog(page);
+  await page.goto("/");
+  const link = page.getByRole("link", { name: /Download résumé/i }).first();
+  await link.waitFor({ state: "visible", timeout: 20_000 });
+  const [download] = await Promise.all([page.waitForEvent("download"), link.click()]);
+  expect(download.suggestedFilename()).toMatch(/\.pdf$/);
+
+  await expect.poll(() => ph.find("resume_downloaded"), { timeout: 10_000 }).toBeTruthy();
+  expect(ph.find("resume_downloaded")!.properties.file).toBe("resume.pdf");
+});
+
+test("Ask answer (local mode) is tracked, and 👍 sends feedback", async ({ page }) => {
+  const ph = await capturePostHog(page);
+  await page.goto("/");
+  const input = await openAsk(page);
+  await input.fill("What did Harshan build with Kafka?");
+  await input.press("Enter");
+
+  await expect.poll(() => ph.find("assistant_question_answered"), { timeout: 15_000 }).toBeTruthy();
+  expect(ph.find("assistant_question_answered")!.properties.response_mode).toBe("local");
+
+  await page.getByRole("button", { name: "Helpful answer" }).first().click();
+  await expect(page.getByText("Thanks for the feedback.")).toBeVisible();
+  await expect.poll(() => ph.find("assistant_feedback"), { timeout: 10_000 }).toBeTruthy();
+  expect(ph.find("assistant_feedback")!.properties.rating).toBe(1);
+  // Local answers have no model trace, so no $ai_metric.
+  expect(ph.find("$ai_metric")).toBeUndefined();
+});
+
+test("Ask answer from a model: 👎 is attached to its trace as $ai_metric", async ({ page }) => {
+  const ph = await capturePostHog(page);
+  const traceId = "11111111-2222-4333-8444-555555555555";
+  // Stand in for the model path: the same NDJSON frames /api/ask streams.
+  await page.route("**/api/ask", (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "application/x-ndjson",
+      body:
+        [
+          { t: "meta", mode: "llm", model: "test/model:free", remaining: 30 },
+          { t: "delta", v: "DataQuarantine is his Kafka dead-letter pipeline." },
+          { t: "done", mode: "llm", action: null, projectIds: [], ms: 420, tokens: 120, model: "test/model:free", traceId },
+        ]
+          .map((f) => JSON.stringify(f))
+          .join("\n") + "\n",
+    }),
+  );
+  await page.goto("/");
+  const input = await openAsk(page);
+  await input.fill("Kafka?");
+  await input.press("Enter");
+
+  await page.getByRole("button", { name: "Not helpful" }).first().click();
+  await expect.poll(() => ph.find("$ai_metric"), { timeout: 10_000 }).toBeTruthy();
+  const metric = ph.find("$ai_metric")!.properties;
+  expect(metric.$ai_trace_id).toBe(traceId);
+  expect(metric.$ai_metric_name).toBe("user_rating");
+  expect(metric.$ai_metric_value).toBe(-1);
+  expect(ph.find("assistant_feedback")!.properties.$ai_trace_id).toBe(traceId);
+});
