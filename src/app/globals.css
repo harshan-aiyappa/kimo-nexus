@@ -86,11 +86,12 @@ img { display: block; max-width: 100%; }
 .kn-sec { position: relative; z-index: 2; padding-block: clamp(80px, 11vw, 160px); }
 .kn-serif { font-family: var(--fs), ui-serif, Georgia, serif; font-style: italic; font-weight: 400; letter-spacing: -.01em; }
 /* The expressive word: italic serif in ink with a drawn underline — emphasis by type and
-   line, not colour. Where scroll-driven animations exist, the line draws as it enters view. */
+   line, not colour. Where scroll-driven animations exist, the line draws as it enters view, and is complete once
+   the word is fully on screen (so the hero, visible at load, shows it whole). */
 .kn-serif.kn-accent { color: var(--ink); padding: 0 .06em .06em .02em; margin: 0 -.04em 0 0; background: linear-gradient(currentColor, currentColor) 0 94% / 100% .05em no-repeat; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 @keyframes kn-underline { from { background-size: 0 .05em; } to { background-size: 100% .05em; } }
 @supports (animation-timeline: view()) {
-  .kn-serif.kn-accent { animation: kn-underline linear both; animation-timeline: view(); animation-range: entry 60% cover 35%; }
+  .kn-serif.kn-accent { animation: kn-underline linear both; animation-timeline: view(); animation-range: entry 10% entry 90%; }
 }
 .kn-accent { color: var(--accent); }
 .kn-mono { font-family: var(--fm), ui-monospace, monospace; }
