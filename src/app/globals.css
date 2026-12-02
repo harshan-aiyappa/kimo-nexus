@@ -85,8 +85,13 @@ img { display: block; max-width: 100%; }
 .kn-wrap { position: relative; z-index: 2; width: 100%; max-width: var(--maxw); margin: 0 auto; padding-left: max(var(--gutter), env(safe-area-inset-left)); padding-right: max(var(--gutter), env(safe-area-inset-right)); }
 .kn-sec { position: relative; z-index: 2; padding-block: clamp(80px, 11vw, 160px); }
 .kn-serif { font-family: var(--fs), ui-serif, Georgia, serif; font-style: italic; font-weight: 400; letter-spacing: -.01em; }
-/* The expressive word: red → purple. Padding keeps the italic overhang inside the clip box. */
-.kn-serif.kn-accent { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; padding: 0 .08em .04em .02em; margin: 0 -.06em 0 0; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+/* The expressive word: italic serif in ink with a drawn underline — emphasis by type and
+   line, not colour. Where scroll-driven animations exist, the line draws as it enters view. */
+.kn-serif.kn-accent { color: var(--ink); padding: 0 .06em .06em .02em; margin: 0 -.04em 0 0; background: linear-gradient(currentColor, currentColor) 0 94% / 100% .05em no-repeat; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+@keyframes kn-underline { from { background-size: 0 .05em; } to { background-size: 100% .05em; } }
+@supports (animation-timeline: view()) {
+  .kn-serif.kn-accent { animation: kn-underline linear both; animation-timeline: view(); animation-range: entry 60% cover 35%; }
+}
 .kn-accent { color: var(--accent); }
 .kn-mono { font-family: var(--fm), ui-monospace, monospace; }
 .kn-label { font-family: var(--fm); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
@@ -111,8 +116,9 @@ img { display: block; max-width: 100%; }
 /* Buttons */
 .kn-btn { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 10px; height: 54px; padding: 0 26px; border-radius: 999px; font-family: var(--fb); font-weight: 500; font-size: 15px; letter-spacing: -.01em; cursor: pointer; border: 1px solid transparent; transition: transform .35s var(--ease), background .3s, border-color .3s, color .3s; white-space: nowrap; }
 .kn-btn--accent { background: var(--accent); color: var(--accent-ink); }
-.kn-btn--ghost { background: transparent; color: var(--ink); border-color: var(--hairline); }
-.kn-btn--ghost:hover { border-color: color-mix(in srgb, var(--ink) 40%, var(--hairline)); }
+.kn-btn--accent:hover { background: var(--ink-2); }
+.kn-btn--ghost { background: transparent; color: var(--ink); border-color: var(--muted); }
+.kn-btn--ghost:hover { border-color: var(--ink); background: var(--accent-soft); }
 .kn-btn svg { transition: transform .35s var(--ease); }
 .kn-btn:hover svg.kn-arrow { transform: translateX(3px); }
 
@@ -556,6 +562,7 @@ textarea.kn-field { resize: vertical; min-height: 110px; }
    Reduced motion — every signature has a static fallback
    ================================================================ */
 @media (prefers-reduced-motion: reduce) {
+  .kn-serif.kn-accent { animation: none; background-size: 100% .05em; }
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
   .kn-min { transform: none !important; }
