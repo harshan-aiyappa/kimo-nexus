@@ -1,0 +1,64 @@
+# Weekly: run the Ask AI eval set against production and publish the result for /evals.
+# The page reads latest.json from the eval-results branch (refreshed every 6 h), so a new
+# run shows up without a deploy. Public repo, so Actions minutes are free. A run costs about
+# 18 of the day's free OpenRouter requests, so it's scheduled for the quietest hour.
+name: evals
+
+on:
+  schedule:
+    - cron: "30 21 * * 0" # Sunday 21:30 UTC (Monday 03:00 IST)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: evals
+  cancel-in-progress: false
+
+jobs:
+  ask:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Run the eval set against production
+        id: run
+        run: |
+          set +e
+          node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/eval-ask.mjs --out "$RUNNER_TEMP/latest.json" --floor 70 | tee "$RUNNER_TEMP/report.txt"
+          echo "code=${PIPESTATUS[0]}" >> "$GITHUB_OUTPUT"
+
+      - name: Job summary
+        if: always()
+        run: |
+          { echo '```'; cat "$RUNNER_TEMP/report.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Publish to the eval-results branch
+        if: always() && hashFiles(format('{0}/latest.json', runner.temp)) != ''
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git ls-remote --exit-code origin eval-results >/dev/null; then
+            git fetch --depth 1 origin eval-results && git switch eval-results
+          else
+            git switch --orphan eval-results && git rm -rf --quiet . || true
+          fi
+          cp "$RUNNER_TEMP/latest.json" latest.json
+          node -e '
+            const fs = require("fs");
+            const run = JSON.parse(fs.readFileSync("latest.json", "utf8"));
+            const hist = fs.existsSync("history.json") ? JSON.parse(fs.readFileSync("history.json", "utf8")) : [];
+            hist.push({ runId: run.runId, startedAt: run.startedAt, commit: run.commit, ...run.summary });
+            fs.writeFileSync("history.json", JSON.stringify(hist.slice(-52), null, 2) + "\n");
+          '
+          git add latest.json history.json
+          git commit -m "evals: $(date -u +%Y-%m-%d) run" && git push origin eval-results
+
+      - name: Fail if below the floor
+        if: steps.run.outputs.code != '0'
+        run: exit 1
