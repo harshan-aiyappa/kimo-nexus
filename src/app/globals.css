@@ -522,17 +522,21 @@ html.dark .kn-thumb--color, html.dark .kn-gcard:hover .kn-thumb, html.dark .kn-r
 .kn-field { width: 100%; font-family: inherit; font-size: 16px; color: var(--ink); background: transparent; border: 0; border-bottom: 1px solid var(--muted); border-radius: 0; padding: 12px 0; outline: none; transition: border-color .25s ease, box-shadow .25s ease; }
 .kn-field:focus { border-color: var(--ink); box-shadow: 0 1px 0 var(--ink); }
 /* Errors without colour: a heavier rule under the field plus an icon and text (WCAG 1.4.1). */
-.kn-field[aria-invalid="true"] { border-bottom-color: var(--ink); box-shadow: 0 2px 0 var(--ink); }
+.kn-field[aria-invalid="true"] { border-bottom: 2px dashed var(--ink); padding-bottom: 11px; box-shadow: none; }
+.kn-field[aria-invalid="true"]:focus { border-bottom-style: solid; box-shadow: 0 1px 0 var(--ink); }
 .kn-field-msg { display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 500; color: var(--ink); margin-top: 8px; min-height: 2px; }
 .kn-form-note { display: flex; align-items: center; gap: 7px; font-size: 12.5px; margin: 0; min-height: 16px; color: var(--muted); }
 .kn-form-note[data-state="error"], .kn-form-note[data-state="sent"] { color: var(--ink); font-weight: 500; }
 .kn-field::placeholder { color: color-mix(in srgb, var(--muted) 70%, transparent); }
 textarea.kn-field { resize: vertical; min-height: 110px; }
+/* Browsers paint autofilled fields pale blue/yellow; keep them on the surface grey. */
+.kn-field:-webkit-autofill, .kn-field:-webkit-autofill:hover, .kn-field:-webkit-autofill:focus { -webkit-box-shadow: inset 0 0 0 1000px var(--surface); -webkit-text-fill-color: var(--ink); caret-color: var(--ink); transition: background-color 9999s; }
+.kn-field:autofill { background: var(--surface); }
 .kn-form-label { display: block; font-family: var(--fm); font-size: 11px; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); }
 
 .kn-footer { position: relative; z-index: 2; border-top: 1px solid var(--hairline); padding-top: 32px; overflow: hidden; }
 .kn-footer-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px 24px; font-size: 13px; color: var(--muted); }
-.kn-footer-row button { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; color: var(--ink); background: transparent; border: 1px solid var(--hairline); border-radius: 999px; padding: 8px 15px; cursor: pointer; }
+.kn-footer-row button { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; color: var(--ink); background: transparent; border: 1px solid var(--hairline); border-radius: 999px; padding: 8px 15px; min-height: 44px; cursor: pointer; }
 .kn-wordmark { display: block; margin: clamp(24px, 4vw, 48px) 0 -0.16em; font-family: var(--fd); font-weight: 600; font-size: clamp(4rem, 19.5vw, 19rem); line-height: .82; letter-spacing: -.075em; text-align: center; user-select: none; white-space: nowrap; background: linear-gradient(180deg, color-mix(in srgb, var(--ink) 14%, transparent), transparent 85%), var(--grad); background-blend-mode: normal; -webkit-background-clip: text; background-clip: text; color: transparent; opacity: .22; }
 
 /* ================================================================

@@ -2,7 +2,8 @@
 /**
  * Palette guard: the site is black, grey and white only (docs/design/REVAMP_2027.md §Tokens).
  * Scans src/ for colour literals (hex, rgb[a], hsl[a], oklch, color(display-p3 …)) and fails if
- * any of them carries hue. Greys (R = G = B, zero saturation or chroma) pass.
+ * any of them carries hue. Greys (R = G = B, zero saturation or chroma) pass. Also requires the
+ * stylesheet to override browser autofill colours, which no literal would reveal.
  *
  *   node scripts/check-palette.mjs        # exit 1 and list offenders if any colour has hue
  */
@@ -61,6 +62,11 @@ for (const file of walk(join(ROOT, "src"))) {
       }
     });
 }
+
+// Colour the browser paints itself never appears as a literal: autofilled fields turn pale
+// blue/yellow unless the stylesheet overrides them.
+const css = readFileSync(join(ROOT, "src/app/globals.css"), "utf8");
+if (!css.includes(":-webkit-autofill")) offenders.push("src/app/globals.css  missing a :-webkit-autofill override (browsers paint autofilled fields blue)");
 
 if (offenders.length) {
   console.error(`Palette check failed: ${offenders.length} colour(s) with hue in src/ (the site is black/grey/white only):\n`);
