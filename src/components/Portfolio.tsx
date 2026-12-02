@@ -21,6 +21,7 @@ import { Work } from "./sections/Work";
 import { Experience } from "./sections/Experience";
 import { Testimonials } from "./sections/Testimonials";
 import { Contact } from "./sections/Contact";
+import posthog from "posthog-js";
 
 type PaletteState = { open: boolean; mode: Mode; question?: string };
 
@@ -37,6 +38,14 @@ export function Portfolio() {
   const pendingRef = useRef<{ scroll?: string; project?: Project } | null>(null);
 
   const openAsk = useCallback((question?: string) => setPalette({ open: true, mode: "ask", question }), []);
+  const captureProjectOpen = useCallback((project: Project, source: "work_section" | "command_palette" | "assistant_recommendation") => {
+    if (!posthog.__loaded) return;
+    posthog.capture("portfolio_project_opened", {
+      project_id: project.id,
+      project_category: project.category,
+      source,
+    });
+  }, []);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -65,8 +74,9 @@ export function Portfolio() {
   // assistant staged — otherwise the staged nav would fire a frame later and win.
   const openProject = useCallback((p: Project) => {
     pendingRef.current = null;
+    captureProjectOpen(p, "command_palette");
     setModalProject(p);
-  }, []);
+  }, [captureProjectOpen]);
 
   const closePalette = useCallback(() => {
     setPalette((p) => ({ ...p, open: false, question: undefined }));
@@ -75,10 +85,12 @@ export function Portfolio() {
     if (!pending) return;
     // Next frame: the palette's scroll lock is released by then.
     requestAnimationFrame(() => {
-      if (pending.project) setModalProject(pending.project);
-      else if (pending.scroll) scrollToId(pending.scroll);
+      if (pending.project) {
+        captureProjectOpen(pending.project, "assistant_recommendation");
+        setModalProject(pending.project);
+      } else if (pending.scroll) scrollToId(pending.scroll);
     });
-  }, []);
+  }, [captureProjectOpen]);
 
   // overflow-x:clip contains the background FX horizontally WITHOUT creating a
   // scroll container (overflow:hidden would break position:sticky in Work/Experience).
@@ -95,7 +107,10 @@ export function Portfolio() {
         <Hero onScrollTo={scrollToId} onAsk={openAsk} ready={introDone} />
         <Ticker />
         <About />
-        <Work onOpenProject={setModalProject} filter={workFilter} onFilterChange={setWorkFilter} />
+        <Work onOpenProject={(project) => {
+          captureProjectOpen(project, "work_section");
+          setModalProject(project);
+        }} filter={workFilter} onFilterChange={setWorkFilter} />
         <Services />
         <Skills />
         <Experience />

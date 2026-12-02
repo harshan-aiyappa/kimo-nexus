@@ -10,6 +10,17 @@ const nextConfig: NextConfig = {
     imageSizes: [16, 32, 48, 64, 96, 128, 256, 320, 560, 640, 1280],
     minimumCacheTTL: 60,
   },
+  // PostHog first-party proxy: /ingest/* → PostHog, so ad-blockers don't drop analytics.
+  skipTrailingSlashRedirect: true,
+  async rewrites() {
+    const host = (process.env.NEXT_PUBLIC_POSTHOG_HOST ?? "https://us.i.posthog.com").replace(/\/$/, "");
+    const assets = host.replace("://us.i.", "://us-assets.i.").replace("://eu.i.", "://eu-assets.i.");
+    return [
+      { source: "/ingest/static/:path*", destination: `${assets}/static/:path*` },
+      { source: "/ingest/array/:path*", destination: `${assets}/array/:path*` },
+      { source: "/ingest/:path*", destination: `${host}/:path*` },
+    ];
+  },
 };
 
 export default nextConfig;

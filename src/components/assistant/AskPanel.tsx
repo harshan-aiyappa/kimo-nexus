@@ -7,6 +7,7 @@ import { projects, type Project } from "@/lib/work";
 import type { SiteAction } from "@/lib/assistant/prompt";
 import { Waveform } from "../ui/Waveform";
 import { useDictation, useSpeaker } from "./useSpeech";
+import posthog from "posthog-js";
 
 type Turn = {
   role: "user" | "assistant";
@@ -59,6 +60,8 @@ export function AskPanel({ onOpenProject, onAction, onClose, initialQuestion }: 
   const scrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const abortRef = useRef<AbortController | null>(null);
+  // One session groups all turns made while this Ask panel remains open.
+  const conversationIdRef = useRef<string | null>(null);
   // Dictation's onFinal needs `ask`, which is defined below it; a ref breaks the cycle.
   const askRef = useRef<(q: string) => void>(() => {});
 
@@ -84,6 +87,9 @@ export function AskPanel({ onOpenProject, onAction, onClose, initialQuestion }: 
     async (raw: string) => {
       const question = raw.trim().slice(0, 500);
       if (!question || busy) return;
+
+      if (!conversationIdRef.current) conversationIdRef.current = crypto.randomUUID();
+      const aiSessionId = conversationIdRef.current;
 
       setNotice("");
       setInput("");
@@ -114,7 +120,13 @@ export function AskPanel({ onOpenProject, onAction, onClose, initialQuestion }: 
         const res = await fetch("/api/ask", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ question, history }),
+          body: JSON.stringify({
+            question,
+            history,
+            aiSessionId,
+            // This is PostHog's anonymous browser identifier, never visitor-entered data.
+            ...(posthog.__loaded ? { posthogDistinctId: posthog.get_distinct_id() } : {}),
+          }),
           signal: ctrl.signal,
         });
 
@@ -136,6 +148,8 @@ export function AskPanel({ onOpenProject, onAction, onClose, initialQuestion }: 
         let buf = "";
         let spoken = "";
         let action: SiteAction | null = null;
+        let responseMode: Turn["mode"] | undefined;
+        let matchedProjectCount = 0;
 
         for (;;) {
           const { done, value } = await reader.read();
@@ -165,21 +179,31 @@ export function AskPanel({ onOpenProject, onAction, onClose, initialQuestion }: 
               patch((t) => ({ ...t, text: t.text + v }));
             } else if (f.t === "done") {
               action = (f.action as SiteAction | null) ?? null;
+              responseMode = f.mode as Turn["mode"];
+              const projectIds = Array.isArray(f.projectIds) ? (f.projectIds as string[]) : [];
+              matchedProjectCount = projectIds.length;
               patch((t) => ({
                 ...t,
-                mode: f.mode as Turn["mode"],
+                mode: responseMode,
                 // The chain may have routed past the primary — report who answered.
                 model: typeof f.model === "string" ? f.model : t.model,
                 ms: typeof f.ms === "number" ? f.ms : undefined,
                 tokens: typeof f.tokens === "number" ? f.tokens : undefined,
                 note: typeof f.note === "string" ? f.note : undefined,
-                projectIds: Array.isArray(f.projectIds) ? (f.projectIds as string[]) : [],
+                projectIds,
                 action,
               }));
             }
           }
         }
 
+        if (responseMode && posthog.__loaded) {
+          posthog.capture("assistant_question_answered", {
+            response_mode: responseMode,
+            matched_project_count: matchedProjectCount,
+            has_suggested_action: Boolean(action),
+          });
+        }
         if (spoken) speaker.speak(spoken);
         if (action) onAction(action);
       } catch (err) {
