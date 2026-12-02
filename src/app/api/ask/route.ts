@@ -42,7 +42,7 @@ const PROVIDER_TIMEOUT_MS = 45_000;
 type Frame =
   | { t: "meta"; mode: Mode; model: string | null; remaining: number }
   | { t: "delta"; v: string }
-  | { t: "done"; mode: Mode; action: SiteAction | null; projectIds: string[]; ms: number; tokens?: number; note?: string; model?: string | null; fallbackReason?: string };
+  | { t: "done"; mode: Mode; action: SiteAction | null; projectIds: string[]; ms: number; tokens?: number; note?: string; model?: string | null; fallbackReason?: string; traceId?: string };
 
 type Mode = "llm" | "local";
 
@@ -327,7 +327,7 @@ export async function POST(req: Request) {
       });
       const local = localAnswer(question);
       send({ t: "delta", v: local.text });
-      send({ t: "done", mode: "local", action: validateAction(local.action), projectIds: local.projectIds, ms: Date.now() - started, note: "Model returned nothing — answered from the site's own data.", fallbackReason });
+      send({ t: "done", mode: "local", action: validateAction(local.action), projectIds: local.projectIds, ms: Date.now() - started, note: "Model returned nothing — answered from the site's own data.", fallbackReason, traceId });
       // Sent after the response finishes, so tracking never delays the visitor.
       after(() => captureAiGeneration(generation));
       emitPostHogLog("assistant_local_response_served", {
@@ -341,7 +341,7 @@ export async function POST(req: Request) {
       return;
     }
 
-    send({ t: "done", mode: "llm", action: validateAction(action), projectIds: citedProjects(text), ms: Date.now() - started, tokens, model: servedBy ?? model });
+    send({ t: "done", mode: "llm", action: validateAction(action), projectIds: citedProjects(text), ms: Date.now() - started, tokens, model: servedBy ?? model, traceId });
     // Sent after the response finishes, so tracking never delays the visitor.
     after(() => captureAiGeneration(generation));
     emitPostHogLog("assistant_response_completed", {
