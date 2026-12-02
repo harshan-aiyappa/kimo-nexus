@@ -7,8 +7,8 @@ const repos = data.repos as Record<string, Lang[]>;
 /** The repo slug behind a project's GitHub URL, if any. */
 export const repoSlug = (p: Project) => p.url.match(/github\.com\/harshan-aiyappa\/([\w.-]+)/)?.[1] ?? null;
 
-// Single-hue ramp: parrot, yellow-green, muted parrot, neutral — dominant language first.
-const SHADE = ["var(--accent)", "var(--g2)", "color-mix(in srgb, var(--accent) 40%, var(--surface-2))", "color-mix(in srgb, var(--ink) 28%, var(--surface-2))"];
+// Grey ramp, darkest first: dominant language gets full ink.
+const SHADE = ["var(--accent)", "var(--muted)", "color-mix(in srgb, var(--accent) 40%, var(--surface-2))", "color-mix(in srgb, var(--ink) 28%, var(--surface-2))"];
 
 /**
  * Typographic project cover built from real data: title, category, repo path and the repo's

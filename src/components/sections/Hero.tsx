@@ -84,7 +84,6 @@ export function Hero({ onScrollTo, onAsk, ready = true }: { onScrollTo: (id: str
             <motion.div style={{ position: "absolute", inset: "-6% 0", y: imgY }}>
               <Image src={site.photo} alt={`Portrait of ${site.name}`} fill priority sizes="(max-width:719px) 92vw, (max-width:1023px) 40vw, 400px" className="kn-portrait" style={{ objectFit: "cover", objectPosition: "50% 28%" }} />
             </motion.div>
-            <div className="kn-duotone" />
             <div className="kn-portrait-fade" />
           </motion.div>
           <Reveal className="kn-now" play={ready} delay={0.8}>
