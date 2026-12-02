@@ -31,3 +31,12 @@ node kimo-nexus/scripts/check-models.mjs            # assistant model chain stil
 | Project folder | `kimo-nexus/public/projects/<id>/` | Full PNG set + extras |
 
 **Site ID ↔ folder:** `chronicle-ledge` uses workspace folder `chronicle-ledger`.
+
+## Palette guard
+
+The site is black, grey and white only (`docs/design/REVAMP_2027.md` §Tokens). This fails if any
+colour literal in `src/` (hex, rgb, hsl, oklch, display-p3) carries hue:
+
+```bash
+npm run check:palette   # = node scripts/check-palette.mjs; exit 1 lists file:line of each offender
+```
