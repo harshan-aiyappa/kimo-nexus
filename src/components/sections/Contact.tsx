@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowUpRight, Check, Copy, Loader2, Send } from "lucide-react";
+import { ArrowUpRight, Check, CircleAlert, Copy, Loader2, Send } from "lucide-react";
 import { contact, sectionIndex, site } from "@/lib/content";
 import { Reveal } from "../ui/Reveal";
 import { SplitText } from "../ui/SplitText";
@@ -90,7 +90,12 @@ export function Contact() {
 
   const sending = status === "sending";
   const sent = status === "sent";
-  const err = (m?: string) => <span style={{ display: "block", fontSize: 12, color: "var(--danger)", marginTop: 6, minHeight: 2 }}>{m}</span>;
+  const err = (id: string, m?: string) => (
+    <span id={id} className="kn-field-msg">
+      {m ? <CircleAlert size={14} strokeWidth={2} aria-hidden="true" /> : null}
+      {m}
+    </span>
+  );
 
   return (
     <section id="contact" className="kn-sec kn-wrap" aria-labelledby="contact-title" style={{ paddingBottom: "clamp(56px,8vw,96px)" }}>
@@ -126,25 +131,29 @@ export function Contact() {
             </p>
             <div>
               <label htmlFor="kn-f-name" className="kn-form-label">Name</label>
-              <input id="kn-f-name" name="name" type="text" autoComplete="name" placeholder="Your name" className="kn-field" aria-invalid={!!errors.name} style={errors.name ? { borderColor: "var(--danger)" } : undefined} />
-              {err(errors.name)}
+              <input id="kn-f-name" name="name" type="text" autoComplete="name" placeholder="Your name" className="kn-field" aria-invalid={!!errors.name} aria-describedby="kn-f-name-msg" />
+              {err("kn-f-name-msg", errors.name)}
             </div>
             <div>
               <label htmlFor="kn-f-email" className="kn-form-label">Email</label>
-              <input id="kn-f-email" name="email" type="email" autoComplete="email" placeholder="you@company.com" className="kn-field" aria-invalid={!!errors.email} style={errors.email ? { borderColor: "var(--danger)" } : undefined} />
-              {err(errors.email)}
+              <input id="kn-f-email" name="email" type="email" autoComplete="email" placeholder="you@company.com" className="kn-field" aria-invalid={!!errors.email} aria-describedby="kn-f-email-msg" />
+              {err("kn-f-email-msg", errors.email)}
             </div>
             <div>
               <label htmlFor="kn-f-msg" className="kn-form-label">Message</label>
-              <textarea id="kn-f-msg" name="message" placeholder="A line about what you're building…" className="kn-field" aria-invalid={!!errors.message} style={errors.message ? { borderColor: "var(--danger)" } : undefined} />
-              {err(errors.message)}
+              <textarea id="kn-f-msg" name="message" placeholder="A line about what you're building…" className="kn-field" aria-invalid={!!errors.message} aria-describedby="kn-f-msg-msg" />
+              {err("kn-f-msg-msg", errors.message)}
             </div>
             {/* honeypot — hidden from humans, catches bots */}
             <input type="text" name="company" tabIndex={-1} autoComplete="off" aria-hidden="true" style={{ position: "absolute", left: "-9999px", width: 1, height: 1, opacity: 0 }} />
             <button type="submit" disabled={sending} {...mag} className="kn-btn kn-btn--accent" style={{ width: "100%", cursor: sending ? "wait" : "pointer", opacity: sending ? 0.75 : 1 }}>
               {sending ? (<>Sending… <Loader2 size={16} strokeWidth={2} className="kn-spin" /></>) : sent ? (<>Sent <Check size={16} strokeWidth={2.4} /></>) : (<>Send message <Send size={16} strokeWidth={2} className="kn-arrow" /></>)}
             </button>
-            <p aria-live="polite" role="status" style={{ fontSize: 12.5, margin: 0, minHeight: 16, color: status === "error" ? "var(--danger)" : sent ? "var(--accent)" : "var(--muted)" }}>{note}</p>
+            <p aria-live="polite" role="status" className="kn-form-note" data-state={status}>
+              {note && status === "error" ? <CircleAlert size={14} strokeWidth={2} aria-hidden="true" /> : null}
+              {note && sent ? <Check size={14} strokeWidth={2.4} aria-hidden="true" /> : null}
+              {note}
+            </p>
           </form>
         </Reveal>
       </div>
