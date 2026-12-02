@@ -236,7 +236,7 @@ function Archive({ onOpen, filter, onFilterChange }: { onOpen: (p: Project) => v
           <AnimatePresence initial={false}>
             {hovered ? (
               <motion.div key={hovered.id} style={{ position: "absolute", inset: 0 }} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }}>
-                {hovered.action === "repo" ? <RepoCover project={hovered} compact /> : <ProjectThumb project={hovered} sizes="320px" grayscale={false} />}
+                {hovered.action === "repo" ? <RepoCover project={hovered} compact /> : <ProjectThumb project={hovered} sizes="320px" />}
               </motion.div>
             ) : null}
           </AnimatePresence>

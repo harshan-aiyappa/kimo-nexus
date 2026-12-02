@@ -42,7 +42,7 @@ export function ProjectModal({ project, onClose }: { project: Project | null; on
           <X size={18} strokeWidth={2} />
         </button>
         <div className="kn-thumb-wrap">
-          {p.action === "repo" ? <RepoCover project={p} /> : <ProjectThumb project={p} sizes="(max-width: 640px) 100vw, 560px" grayscale={false} />}
+          {p.action === "repo" ? <RepoCover project={p} /> : <ProjectThumb project={p} sizes="(max-width: 640px) 100vw, 560px" />}
         </div>
         <div style={{ padding: 26 }}>
           <p style={{ fontFamily: "var(--fm)", fontSize: 11, textTransform: "uppercase", letterSpacing: ".14em", color: "var(--accent)", margin: "0 0 8px" }}>{p.category}</p>
