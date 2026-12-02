@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import nodemailer from "nodemailer";
 import { site } from "@/lib/content";
+import { emitPostHogLog, schedulePostHogLogFlush } from "@/lib/posthog-logs";
 
 // Nodemailer needs the Node.js runtime (not Edge).
 export const runtime = "nodejs";
@@ -58,6 +59,9 @@ export async function POST(req: Request) {
         <p style="margin:0;color:#555;font-size:13px">From <strong>${esc(name)}</strong> — <a href="mailto:${esc(email)}">${esc(email)}</a><br/>via ${esc(site.url)}</p>
       </div>`,
     });
+
+    emitPostHogLog("contact_message_delivered", { mail_provider: "gmail" });
+    schedulePostHogLogFlush();
 
     return NextResponse.json({ ok: true });
   } catch (err) {

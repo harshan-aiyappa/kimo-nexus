@@ -46,3 +46,4 @@ yarn-error.log*
 /claude-design-handoff/
 /.agent/
 next-env.d.ts
+.env

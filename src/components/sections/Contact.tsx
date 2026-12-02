@@ -7,6 +7,7 @@ import { Reveal } from "../ui/Reveal";
 import { SplitText } from "../ui/SplitText";
 import { Socials } from "../Socials";
 import { useMagnetic } from "../ui/useMagnetic";
+import posthog from "posthog-js";
 const emailRe = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 
 type Status = "idle" | "sending" | "sent" | "error";
@@ -21,6 +22,7 @@ export function Contact() {
   async function copyEmail() {
     try {
       await navigator.clipboard.writeText(site.email);
+      if (posthog.__loaded) posthog.capture("contact_email_copied");
       setCopied(true);
       setTimeout(() => setCopied(false), 1600);
     } catch {
@@ -67,6 +69,7 @@ export function Contact() {
       });
       const data = await res.json().catch(() => ({}));
       if (res.ok && data.ok) {
+        if (posthog.__loaded) posthog.capture("contact_message_sent");
         setStatus("sent");
         setNote("Thanks — your message is on its way. I'll reply soon.");
         form.reset();

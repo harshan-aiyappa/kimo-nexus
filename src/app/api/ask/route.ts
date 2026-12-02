@@ -13,6 +13,10 @@ import {
   type SiteAction,
 } from "@/lib/assistant/prompt";
 import { clientIp, refund, remainingToday, take } from "@/lib/assistant/ratelimit";
+import { captureAiGeneration } from "@/lib/posthog-ai";
+import { redact } from "@/lib/assistant/redact";
+import { after } from "next/server";
+import { emitPostHogLog, schedulePostHogLogFlush } from "@/lib/posthog-logs";
 
 // Same runtime posture as api/contact — Node, never cached.
 export const runtime = "nodejs";
@@ -111,6 +115,11 @@ function serveLocal(question: string, note: string | undefined, started: number)
     send({ t: "meta", mode: "local", model: null, remaining: remainingToday() });
     send({ t: "delta", v: text });
     send({ t: "done", mode: "local", action: validateAction(action), projectIds, ms: Date.now() - started, note });
+    emitPostHogLog("assistant_local_response_served", {
+      response_mode: "local",
+      latency_ms: Date.now() - started,
+    });
+    schedulePostHogLogFlush();
   });
 }
 
@@ -138,6 +147,16 @@ export async function POST(req: Request) {
         .map((t) => ({ role: t.role, content: t.content.slice(0, MAX_QUESTION_CHARS) }))
     : [];
 
+  // Only accept identifiers minted by the browser SDK; never capture visitor-entered PII as an id.
+  const posthogDistinctId =
+    typeof body.posthogDistinctId === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(body.posthogDistinctId)
+      ? body.posthogDistinctId
+      : null;
+  const aiSessionId =
+    typeof body.aiSessionId === "string" && /^[A-Za-z0-9_~.@()!'|:-]{1,128}$/.test(body.aiSessionId)
+      ? body.aiSessionId
+      : null;
+
   const key = process.env.OPENROUTER_API_KEY?.trim();
   if (!key) return serveLocal(question, "Answered instantly from this page's own data.", started);
 
@@ -148,6 +167,11 @@ export async function POST(req: Request) {
   if (!verdict.ok) return serveLocal(question, "Answered from this page's own data (today's AI budget is used up).", started);
 
   const model = DEFAULT_MODEL;
+  const traceId = crypto.randomUUID();
+  // Contact details a visitor types never reach the provider or analytics.
+  const safeQuestion = redact(question);
+  const messages = [{ role: "system", content: systemPrompt() }, ...history, { role: "user", content: safeQuestion }];
+  const providerStarted = Date.now();
   let res: Response;
   try {
     res = await fetch(ENDPOINT, {
@@ -171,7 +195,7 @@ export async function POST(req: Request) {
         // Some free models otherwise stream their scratchpad as answer text.
         reasoning: { exclude: true },
         usage: { include: true },
-        messages: [{ role: "system", content: systemPrompt() }, ...history, { role: "user", content: question }],
+        messages,
       }),
     });
   } catch (err) {
@@ -199,6 +223,10 @@ export async function POST(req: Request) {
     let acc = ""; // raw model output, action tag included
     let emitted = 0; // chars of *display* text already flushed
     let tokens: number | undefined;
+    let inputTokens: number | undefined;
+    let outputTokens: number | undefined;
+    let costUsd: number | undefined;
+    let firstTokenAt: number | undefined;
     // Fallback routing means the responder may not be the model we asked for.
     let servedBy: string | null = null;
 
@@ -229,8 +257,14 @@ export async function POST(req: Request) {
             try {
               const chunk = JSON.parse(payload);
               const delta = chunk?.choices?.[0]?.delta?.content;
-              if (typeof delta === "string" && delta) acc += delta;
+              if (typeof delta === "string" && delta) {
+                if (!firstTokenAt) firstTokenAt = Date.now();
+                acc += delta;
+              }
               if (typeof chunk?.usage?.total_tokens === "number") tokens = chunk.usage.total_tokens;
+              if (typeof chunk?.usage?.prompt_tokens === "number") inputTokens = chunk.usage.prompt_tokens;
+              if (typeof chunk?.usage?.completion_tokens === "number") outputTokens = chunk.usage.completion_tokens;
+              if (typeof chunk?.usage?.cost === "number") costUsd = chunk.usage.cost;
               if (!servedBy && typeof chunk?.model === "string") servedBy = chunk.model;
             } catch {
               /* partial or non-JSON frame — the next read completes it */
@@ -246,14 +280,43 @@ export async function POST(req: Request) {
     flush();
     const { text, action } = parseReply(acc);
 
+    const generation = {
+      distinctId: posthogDistinctId,
+      traceId,
+      sessionId: aiSessionId,
+      model: servedBy ?? model,
+      question: safeQuestion,
+      output: acc,
+      latencyMs: Date.now() - providerStarted,
+      timeToFirstTokenMs: firstTokenAt ? firstTokenAt - providerStarted : undefined,
+      inputTokens,
+      outputTokens,
+      costUsd,
+    };
+
     // Provider returned 200 but produced nothing — still owe the visitor an answer.
     if (!text) {
       const local = localAnswer(question);
       send({ t: "delta", v: local.text });
       send({ t: "done", mode: "local", action: validateAction(local.action), projectIds: local.projectIds, ms: Date.now() - started, note: "Model returned nothing — answered from the site's own data." });
+      // Sent after the response finishes, so tracking never delays the visitor.
+      after(() => captureAiGeneration(generation));
+      emitPostHogLog("assistant_local_response_served", {
+        response_mode: "provider_empty_fallback",
+        latency_ms: Date.now() - started,
+      });
+      schedulePostHogLogFlush();
       return;
     }
 
     send({ t: "done", mode: "llm", action: validateAction(action), projectIds: citedProjects(text), ms: Date.now() - started, tokens, model: servedBy ?? model });
+    // Sent after the response finishes, so tracking never delays the visitor.
+      after(() => captureAiGeneration(generation));
+    emitPostHogLog("assistant_response_completed", {
+      response_mode: "llm",
+      latency_ms: Date.now() - started,
+      ...(tokens !== undefined ? { output_tokens: tokens } : {}),
+    });
+    schedulePostHogLogFlush();
   });
 }

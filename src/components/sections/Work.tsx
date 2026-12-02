@@ -11,6 +11,7 @@ import { SectionHead } from "../ui/SectionHead";
 import { ProjectThumb } from "../ui/ProjectThumb";
 import { RepoCover } from "../ui/RepoCover";
 import { FINE_POINTER, useMedia } from "../ui/useMedia";
+import posthog from "posthog-js";
 
 const GALLERY = featuredProjects.slice(0, 6);
 const ARCHIVE_PREVIEW = 12;
@@ -172,7 +173,12 @@ function Archive({ onOpen, filter, onFilterChange }: { onOpen: (p: Project) => v
       <Reveal>
         <div className="kn-filters" data-hidescroll role="group" aria-label="Filter projects">
           {filters.map((f) => (
-            <button key={f} type="button" className="kn-filter" data-active={filter === f} aria-pressed={filter === f} onClick={() => onFilterChange(f)}>
+            <button key={f} type="button" className="kn-filter" data-active={filter === f} aria-pressed={filter === f} onClick={() => {
+              if (f !== filter) {
+                if (posthog.__loaded) posthog.capture("portfolio_filter_selected", { project_category: f });
+                onFilterChange(f);
+              }
+            }}>
               {f}
               <sup>{counts[f]}</sup>
             </button>

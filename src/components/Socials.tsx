@@ -3,6 +3,7 @@
 import { socials } from "@/lib/content";
 import { useMagnetic } from "./ui/useMagnetic";
 import { GithubIcon, LinkedinIcon, XIcon } from "./ui/brand";
+import posthog from "posthog-js";
 
 const ICONS = { GitHub: GithubIcon, LinkedIn: LinkedinIcon, X: XIcon } as const;
 
@@ -14,7 +15,9 @@ export function Socials({ size = 44 }: { size?: number }) {
       {socials.map((s) => {
         const Icon = ICONS[s.label as keyof typeof ICONS];
         return (
-          <a key={s.label} href={s.href} target="_blank" rel="noopener noreferrer" aria-label={s.label} className="kn-social" {...mag} style={{ width: size, height: size }}>
+          <a key={s.label} href={s.href} target="_blank" rel="noopener noreferrer" onClick={() => {
+              if (posthog.__loaded) posthog.capture("portfolio_social_opened", { platform: s.label });
+            }} aria-label={s.label} className="kn-social" {...mag} style={{ width: size, height: size }}>
             <Icon size={size >= 52 ? 20 : 18} />
           </a>
         );
