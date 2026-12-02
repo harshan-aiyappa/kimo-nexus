@@ -324,7 +324,7 @@ html.dark .kn-portrait { filter: grayscale(1) contrast(1.04) brightness(1.04); }
 .kn-ticker-item:nth-child(3n+1) { color: var(--ink); }
 .kn-ticker-item i { font-style: normal; color: var(--accent); font-size: .55em; }
 
-.kn-marquee-ctl { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--hairline); background: transparent; color: var(--muted); font-family: var(--fm); font-size: 11.5px; letter-spacing: .06em; text-transform: uppercase; cursor: pointer; }
+.kn-marquee-ctl { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; min-width: 44px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--hairline); background: transparent; color: var(--muted); font-family: var(--fm); font-size: 11.5px; letter-spacing: .06em; text-transform: uppercase; cursor: pointer; }
 .kn-marquee-ctl:hover { color: var(--ink); }
 [data-paused="true"] .kn-track { animation-play-state: paused; }
 .kn-strip-nav { display: flex; gap: 8px; }
@@ -417,7 +417,7 @@ html.dark .kn-thumb--color, html.dark .kn-gcard:hover .kn-thumb, html.dark .kn-r
 /* archive */
 .kn-archive { margin-top: clamp(64px, 9vw, 120px); }
 .kn-filters { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 18px; }
-.kn-filter { flex: 0 0 auto; height: 38px; padding: 0 15px; border-radius: 999px; border: 1px solid var(--hairline); background: transparent; color: var(--muted); font-size: 13px; font-weight: 500; cursor: pointer; white-space: nowrap; transition: .25s; font-family: inherit; }
+.kn-filter { flex: 0 0 auto; height: 44px; padding: 0 15px; border-radius: 999px; border: 1px solid var(--hairline); background: transparent; color: var(--muted); font-size: 13px; font-weight: 500; cursor: pointer; white-space: nowrap; transition: .25s; font-family: inherit; }
 .kn-filter:hover { color: var(--ink); }
 .kn-filter[data-active="true"] { background: var(--ink); color: var(--canvas); border-color: var(--ink); }
 .kn-filter sup { font-family: var(--fm); font-size: 10px; margin-left: 4px; opacity: .7; }
@@ -512,9 +512,9 @@ html.dark .kn-thumb--color, html.dark .kn-gcard:hover .kn-thumb, html.dark .kn-r
 .kn-cta-title .kn-serif { letter-spacing: -.03em; }
 .kn-contact-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 40px; margin-top: clamp(36px, 5vw, 64px); align-items: start; }
 @media (min-width: 960px) { .kn-contact-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 460px); gap: clamp(40px, 6vw, 96px); } }
-.kn-mailbig { display: inline-flex; align-items: center; gap: 14px; font-family: var(--fd); font-weight: 500; font-size: clamp(20px, 2.6vw, 34px); letter-spacing: -.03em; color: var(--ink); border-bottom: 1px solid var(--hairline); padding-bottom: 8px; transition: border-color .3s, color .3s; word-break: break-all; }
+.kn-mailbig { display: inline-flex; align-items: center; gap: 14px; font-family: var(--fd); font-weight: 500; font-size: clamp(20px, 2.6vw, 34px); letter-spacing: -.03em; color: var(--ink); border-bottom: 1px solid var(--muted); min-height: 44px; padding-bottom: 8px; transition: border-color .3s, color .3s; word-break: break-all; }
 .kn-mailbig:hover { color: var(--accent); border-color: var(--accent); }
-.kn-copy { display: inline-flex; align-items: center; gap: 7px; height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--hairline); background: transparent; color: var(--muted); font-size: 13px; cursor: pointer; }
+.kn-copy { display: inline-flex; align-items: center; gap: 7px; height: 44px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--hairline); background: transparent; color: var(--muted); font-size: 13px; cursor: pointer; }
 .kn-copy:hover { color: var(--ink); }
 .kn-social { display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--hairline); color: var(--ink); transition: transform .35s var(--ease), border-color .3s, color .3s, background .3s; }
 .kn-social:hover { border-color: var(--accent); color: var(--accent-ink); background: var(--accent); }
