@@ -48,6 +48,8 @@ html.dark {
    Base
    ================================================================ */
 * { box-sizing: border-box; }
+html { color-scheme: light; }
+html.dark { color-scheme: dark; }
 html, body { margin: 0; padding: 0; }
 html { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--ink) 22%, transparent) transparent; scroll-behavior: smooth; }
 body {

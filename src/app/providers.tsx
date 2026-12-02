@@ -20,10 +20,17 @@ type ViewTransitionDocument = Document & {
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 
+// The theme-color metas are keyed to the OS scheme, but the page keeps its own theme (default
+// dark), so point both at the canvas actually on screen. Values match --canvas in globals.css.
+function syncThemeColor(theme: Theme) {
+  document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]').forEach((m) => (m.content = theme === "dark" ? "#0a0a0a" : "#f4f4f4"));
+}
+
 function applyTheme(theme: Theme) {
   const root = document.documentElement;
   root.classList.toggle("dark", theme === "dark");
   root.style.colorScheme = theme;
+  syncThemeColor(theme);
 }
 
 export function useTheme(): ThemeContextValue {
@@ -40,7 +47,9 @@ export function Providers({ children }: { children: React.ReactNode }) {
   // reflect whatever it decided into React state.
   useEffect(() => {
     const id = requestAnimationFrame(() => {
-      setTheme(document.documentElement.classList.contains("dark") ? "dark" : "light");
+      const current: Theme = document.documentElement.classList.contains("dark") ? "dark" : "light";
+      syncThemeColor(current);
+      setTheme(current);
       setMounted(true);
     });
     return () => cancelAnimationFrame(id);
