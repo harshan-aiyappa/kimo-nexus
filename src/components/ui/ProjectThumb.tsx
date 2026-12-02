@@ -16,10 +16,10 @@ const DOMAIN: Record<string, ComponentType<{ size?: number; strokeWidth?: number
 
 /**
  * Thumbnail for a project. Repo projects with a screenshot render the real image
- * (grayscale → color on hover). Projects without an image (proprietary/academic, or a
+ * (black-and-white; hover adds contrast). Projects without an image (proprietary/academic, or a
  * repo awaiting a screenshot) render a distinct, designed vector cover instead.
  */
-export function ProjectThumb({ project: p, sizes = "(max-width: 640px) 92vw, (max-width: 1200px) 50vw, 640px", grayscale = true }: { project: Project; sizes?: string; grayscale?: boolean }) {
+export function ProjectThumb({ project: p, sizes = "(max-width: 640px) 92vw, (max-width: 1200px) 50vw, 640px" }: { project: Project; sizes?: string }) {
   if (p.action === "repo" && p.img) {
     return (
       <Image
@@ -27,7 +27,7 @@ export function ProjectThumb({ project: p, sizes = "(max-width: 640px) 92vw, (ma
         alt={p.alt}
         fill
         sizes={sizes}
-        className={grayscale ? "kn-thumb" : "kn-thumb kn-thumb--color"}
+        className="kn-thumb"
       />
     );
   }

@@ -40,7 +40,6 @@ export function About() {
 
         <Reveal className="kn-tile kn-tile--photo">
           <Image src={site.photo} alt="" fill sizes="(max-width:720px) 92vw, (max-width:1100px) 46vw, 330px" className="kn-portrait" style={{ objectFit: "cover", objectPosition: "50% 30%" }} />
-          <div className="kn-duotone" />
           <div className="kn-portrait-fade" />
           <span className="kn-label" style={{ position: "absolute", left: 22, bottom: 20, color: "var(--ink)" }}>
             {site.name}

@@ -10,7 +10,7 @@ export function accentize(text: string): ReactNode[] {
   while ((m = re.exec(text)) !== null) {
     if (m.index > last) out.push(text.slice(last, m.index));
     out.push(
-      // 2027: the one meaningful word per headline is set in italic serif + signal colour.
+      // 2027: the one meaningful word per headline is set in italic serif with a drawn underline.
       <span key={`a${key++}`} className="kn-serif kn-accent">
         {m[1]}
       </span>,
@@ -26,7 +26,7 @@ export function plain(text: string): string {
   return text.replace(/\{accent:([^}]*)\}/g, "$1");
 }
 
-/** Multi-line heading (line breaks between entries) with {accent:…} tokens colored. */
+/** Multi-line heading (line breaks between entries) with {accent:…} tokens emphasised. */
 export function AccentLines({
   lines,
   as: Tag = "h2",

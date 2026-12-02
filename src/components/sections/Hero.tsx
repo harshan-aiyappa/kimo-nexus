@@ -84,11 +84,11 @@ export function Hero({ onScrollTo, onAsk, ready = true }: { onScrollTo: (id: str
             <motion.div style={{ position: "absolute", inset: "-6% 0", y: imgY }}>
               <Image src={site.photo} alt={`Portrait of ${site.name}`} fill priority sizes="(max-width:719px) 92vw, (max-width:1023px) 40vw, 400px" className="kn-portrait" style={{ objectFit: "cover", objectPosition: "50% 28%" }} />
             </motion.div>
-            <div className="kn-duotone" />
             <div className="kn-portrait-fade" />
           </motion.div>
           <Reveal className="kn-now" play={ready} delay={0.8}>
-            <Waveform bars={12} style={{ height: 24, width: 46, flexShrink: 0 }} />
+            {/* 9 bars × 2px min + 8 gaps × 3px = 42px, so it fits its 46px box and never runs into the text */}
+            <Waveform bars={9} style={{ height: 24, width: 46, flexShrink: 0, overflow: "hidden" }} />
             <p>
               <small>
                 <span className="kn-avail-dot" aria-hidden="true" /> Now

@@ -2,7 +2,8 @@
 
 | Path | What | Status |
 |---|---|---|
-| [`design/REVAMP_2027.md`](design/REVAMP_2027.md) | The current design system: persona panel, IA, "Parrot" tokens and contrast, motion system, acceptance checks | **Current** |
+| [`design/REVAMP_2027.md`](design/REVAMP_2027.md) | The current design system: persona panel, IA, "Mono" tokens and contrast, motion system, acceptance checks | **Current** |
+| [`decisions/`](decisions/) | Architecture and design decision records (ADRs) | Current |
 | [`resume-v/`](resume-v/) | Résumé source (v4 Markdown/HTML), the PDF build and the published PDFs | Current |
 | [`archive/`](archive/) | Superseded design docs, old content notes and the old GitHub profile template | History only. Don't build from these |
 

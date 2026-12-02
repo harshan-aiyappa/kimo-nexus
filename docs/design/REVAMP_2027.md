@@ -1,4 +1,4 @@
-# Kimo Nexus — 2027 Revamp ("Parrot")
+# Kimo Nexus — 2027 Revamp ("Mono")
 
 > Supersedes the Drake-template layout in `docs/archive/design/UX_REVAMP.md` (kept for history). Tokens and motion
 > rules here override `docs/archive/design/DESIGN_SYSTEM.md` where they disagree. Copy still comes only from
@@ -28,7 +28,7 @@ people who **use** it. Each one has a brief and a veto.
 
 | Persona | Owns | Calls made |
 |---|---|---|
-| **Art director** (Awwwards, Godly, CSS Design Awards) | Identity, type, colour | Grotesk + italic serif pairing (Geist / Instrument Serif / Geist Mono). New palette, "Parrot", derived from Harshan's favourite colour (see Tokens). A giant outlined wordmark closes the page. |
+| **Art director** (Awwwards, Godly, CSS Design Awards) | Identity, type, colour | Grotesk + italic serif pairing (Geist / Instrument Serif / Geist Mono). Palette "Mono": black, grey and white only (see Tokens; replaced "Parrot" green on 2026-12-02, [ADR 0001](../decisions/0001-monochrome-palette.md)). A giant faded wordmark closes the page. |
 | **Motion designer** (Codrops, Awwwards SOTD) | Signature motion, rhythm | Five signatures only: line-mask headline reveal, scroll-pinned horizontal gallery, cursor-following preview on the archive list, scroll-linked timeline fill, magnetic CTAs. Everything else is a 0.7s fade-up. A custom cursor on fine pointers only. |
 | **UX / IA strategist** (Mobbin, One Page Love) | Flow, scan path, nav | Drop the sidebar. One floating "island" nav carries the monogram + scroll-progress ring, section links, Ask and the theme switch. Featured work moves up to straight after About. The 10-second scan has to answer: who, what, proof, how to contact. |
 | **Layout / product designer** (BentoGrids, Land-book, Dribbble, Behance) | Section composition | About becomes a bento (statement, portrait, stats, "now", local time, résumé, education). Services become an editorial numbered index. Work splits into a featured *gallery* plus a dense *archive* table. Each section gets a distinct shape. |
@@ -66,31 +66,36 @@ Work moves ahead of Services because the user personas came for proof, not a ser
 
 ## Tokens
 
-### Colour: "Parrot"
+### Colour: "Mono"
 
-Derived from one colour Harshan chose: **parrot green**. Every other colour comes from that
-one hue, so the palette reads as a brand. Two earlier rounds were dropped: lime (template-feel)
-and Ember orange (not his colour).
+Black, grey and white only, chosen by Harshan on 2026-12-02 to replace the single-hue "Parrot"
+green system ([ADR 0001](../decisions/0001-monochrome-palette.md)). Every grey is pure
+(R = G = B), and `npm run check:palette` fails the build if a colour with hue appears in `src/`.
 
-- **Neutrals are green-tinted.** Dark mode is a green-black canvas, light mode a pale leaf-paper.
-- **Parrot green is the only interactive colour:** CTAs, links, focus, the "available" dot and the
-  progress ring. Green always means you can act on it.
-- **The expressive word** (italic serif, three headlines only: hero, work, contact) runs a
-  gradient from parrot to yellow-green, the way a parrot's feathers shade.
-- **Deep forest** is the background atmosphere (hero glow, "Now" tile, cover washes).
-- **Red appears only for form errors**, because it's a usability signal and not decoration.
+Without hue, each job colour used to do moves to something else:
+
+| Job | Was (Parrot) | Now (Mono) |
+|---|---|---|
+| Emphasis | green gradient word | ink serif italic + an underline that draws on scroll |
+| "You can act on this" | green fills | ink fills (inverted pills); ghost buttons get a grey outline |
+| Focus | green ring | 2px ink outline, 3px offset over canvas (reads as a double ring) |
+| Errors | red | icon + message + a 2px ink rule under the field (WCAG 1.4.1) |
+| Atmosphere | forest-green glow | soft grey light, hairline grid, grain |
+| Cover identity | green language bars | ink ramp (100/62/38/20%) + one of five textures per project |
+| Rhythm | — | the Services band inverts to the opposite theme: the page's one big contrast moment |
+
+Dark mode stops at `#0a0a0a` / `#ededed`, not pure black and white, to avoid halation on OLED
+phones. "Accent" survives as a role name in the code and resolves to ink.
 
 | Token | Light | Dark | Contrast vs canvas (light / dark) |
 |---|---|---|---|
-| canvas | `#f3f7f1` | `#070b08` | — |
-| surface | `#ffffff` | `#0f1611` | — |
-| ink | `#0b1a0f` | `#eef6ef` | 16.6 / 18.0 |
-| ink-2 | `#2c3d31` | `#c2d2c5` | 10.7 / 12.6 |
-| muted | `#57685b` | `#86998a` | 5.5 / 6.5 |
-| accent (parrot) | `#167a32` | `#52e05f` (P3 `.38 .89 .42`) | 5.0 / 11.5 |
-| gradient end (yellow-green) | `#4f7a0a` | `#c8f26a` | 4.7 / 15.4 |
-| accent-ink on accent | `#ffffff` | `#031207` | 5.4 / 11.1 |
-| danger (errors only) | `#c5262e` | `#ff6b6b` | 5.3 / 7.1 |
+| canvas | `#f4f4f4` | `#0a0a0a` | — |
+| surface / surface-2 | `#ffffff` / `#ebebeb` | `#141414` / `#1c1c1c` | — |
+| ink (= accent) | `#0a0a0a` | `#ededed` | 18.0 / 16.9 |
+| ink-2 | `#2e2e2e` | `#c4c4c4` | 12.3 / 11.4 |
+| muted (also field and ghost-button borders) | `#666666` | `#8c8c8c` | 5.2 / 5.9 |
+| hairline (decorative only) | `#dcdcdc` | `#262626` | 1.25 / 1.31 |
+| accent-ink on accent | `#ffffff` on ink | `#0a0a0a` on ink | 19.8 / 16.9 |
 
 ### Type, shape, glass
 
@@ -99,8 +104,8 @@ and Ember orange (not his colour).
 - **Shape:** 28px panel radius and 999px pills. Surfaces use a 1px hairline plus an inner
   highlight in place of a drop shadow.
 - **Glass:** only the island nav, the Ask bar and the hero chip use `backdrop-filter`.
-- **Portrait:** a 1px parrot-gradient frame on the hero card, a face-centred crop, and a
-  gradient-ring avatar beside the name on phones. On tablets the portrait sits beside the headline.
+- **Portrait:** black-and-white (it stays greyscale on hover; hover adds contrast), a 1px
+  ink-to-grey frame on the hero card, a face-centred crop, and a ring avatar beside the name on phones. On tablets the portrait sits beside the headline.
 - **Project covers:** typographic spec sheets built from real data (title plus the repo's GitHub
   language breakdown, `scripts/sync-repo-languages.mjs`). The repos' own images are
   AI-generated illustrations, so they are not shown as proof of work.
@@ -109,7 +114,7 @@ and Ember orange (not his colour).
   on only for `(min-width:1024px) and (hover:hover) and (pointer:fine)`.
 
 ### States
-- **Intro, "Tuning in":** an ember oscilloscope trace settles from noise into a clean sine
+- **Intro, "Tuning in":** an ink oscilloscope trace settles from noise into a clean sine
   while a 000→100 counter runs and the name rises. Then the panel lifts and the hero headline reveals.
 - **Skeletons:** image wells shimmer until the image paints (with a bounded iteration count),
   and the Ask answer shows skeleton lines until the first token.
