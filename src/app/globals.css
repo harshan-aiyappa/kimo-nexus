@@ -401,10 +401,11 @@ html.dark .kn-portrait { filter: grayscale(1) contrast(1.04) brightness(1.04); }
 
 /* thumbnails */
 .kn-thumb { width: 100%; height: 100%; object-fit: cover; object-position: center; -webkit-backface-visibility: hidden; backface-visibility: hidden; filter: grayscale(1) contrast(1.02); transition: filter .5s ease; }
-.kn-thumb--color { filter: none; }
-.kn-gcard:hover .kn-thumb, .kn-row:hover .kn-thumb { filter: grayscale(0) contrast(1); }
+/* Monochrome site: project shots stay black-and-white everywhere; hover adds contrast, not colour. */
+.kn-thumb--color { filter: grayscale(1) contrast(1.06); }
+.kn-gcard:hover .kn-thumb, .kn-row:hover .kn-thumb { filter: grayscale(1) contrast(1.12); }
 html.dark .kn-thumb { filter: grayscale(1) brightness(.88); }
-html.dark .kn-thumb--color, html.dark .kn-row:hover .kn-thumb { filter: brightness(.9); }
+html.dark .kn-thumb--color, html.dark .kn-gcard:hover .kn-thumb, html.dark .kn-row:hover .kn-thumb { filter: grayscale(1) brightness(.95) contrast(1.08); }
 .kn-thumb-wrap { position: relative; aspect-ratio: 2 / 1; overflow: hidden; background: var(--surface-2); }
 
 /* archive */
