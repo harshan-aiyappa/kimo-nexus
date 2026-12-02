@@ -10,7 +10,7 @@ for (const p of projects) for (const t of p.tech) usage.set(t, (usage.get(t) ?? 
 
 export function Skills() {
   return (
-    <section id="skills" className="kn-sec kn-wrap" aria-labelledby="skills-title" style={{ paddingTop: 0 }}>
+    <section id="skills" className="kn-sec kn-wrap" aria-labelledby="skills-title" style={{ paddingTop: "clamp(56px, 8vw, 112px)" }}>
       <SectionHead id="skills" label={skills.eyebrow} lines={skills.headline} sub="The number beside a tool is how many projects in the archive use it." />
       <div className="kn-stack">
         {skills.groups.map((g) => (
