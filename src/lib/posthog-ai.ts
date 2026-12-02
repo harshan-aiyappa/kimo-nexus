@@ -14,6 +14,12 @@ type AiGeneration = {
   outputTokens?: number;
   /** From OpenRouter's usage.cost (credits; 1 credit = $1). */
   costUsd?: number;
+  /** OpenRouter's finish_reason ("stop", "length", "error", …). */
+  finishReason?: string;
+  /** Characters of hidden reasoning streamed; reasoning still spends max_tokens. */
+  reasoningChars?: number;
+  /** Set when the generation failed or produced no visible answer. */
+  error?: string;
 };
 
 let posthogClient: PostHog | null | undefined;
@@ -50,14 +56,14 @@ function getPostHogClient(): PostHog | null {
 
 /** Sends completed OpenRouter generations without allowing analytics failures to affect the response. */
 export async function captureAiGeneration(generation: AiGeneration) {
-  if (!generation.distinctId) return;
-
   try {
     const posthog = getPostHogClient();
     if (!posthog) return;
 
     posthog.capture({
-      distinctId: generation.distinctId,
+      // Visitors without the browser SDK (blocked, or API callers) are still traced: the trace id
+      // is a random per-request value, and no person profile is ever created.
+      distinctId: generation.distinctId ?? generation.traceId,
       event: "$ai_generation",
       properties: {
         $ai_trace_id: generation.traceId,
@@ -72,6 +78,10 @@ export async function captureAiGeneration(generation: AiGeneration) {
         ...(generation.inputTokens !== undefined ? { $ai_input_tokens: generation.inputTokens } : {}),
         ...(generation.outputTokens !== undefined ? { $ai_output_tokens: generation.outputTokens } : {}),
         ...(generation.costUsd !== undefined ? { $ai_total_cost_usd: generation.costUsd } : {}),
+        ...(generation.finishReason ? { $ai_stop_reason: generation.finishReason } : {}),
+        ...(generation.reasoningChars ? { reasoning_chars: generation.reasoningChars } : {}),
+        $ai_is_error: Boolean(generation.error),
+        ...(generation.error ? { $ai_error: generation.error } : {}),
         // Anonymous by design: never create a person profile for a visitor.
         $process_person_profile: false,
       },
