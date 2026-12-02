@@ -192,8 +192,11 @@ export async function POST(req: Request) {
         stream: true,
         max_tokens: MAX_OUTPUT_TOKENS,
         temperature: 0.3, // low: this is recall over fixed facts, not creative writing
-        // Some free models otherwise stream their scratchpad as answer text.
-        reasoning: { exclude: true },
+        // Reasoning OFF. Sending any `reasoning` object (even `{ exclude: true }`) switches it ON for
+        // these models, and hidden reasoning spends max_tokens: live, every answer hit
+        // finish_reason "length" with no visible text. "none" also stops scratchpad leaking into
+        // the answer. All chain models report reasoning.mandatory = false, so "none" is accepted.
+        reasoning: { effort: "none" },
         usage: { include: true },
         messages,
       }),
