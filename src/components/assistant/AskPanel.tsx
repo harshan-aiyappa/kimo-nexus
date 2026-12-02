@@ -100,6 +100,9 @@ function HowItWasMade({ turn: t }: { turn: Turn }) {
           </div>
         ))}
       </dl>
+      <a href="/evals" className="kn-ask-how-link">
+        How Ask is tested →
+      </a>
     </details>
   );
 }
@@ -231,6 +234,11 @@ export function AskPanel({ onOpenProject, onAction, onClose, initialQuestion }: 
               const v = String(f.v ?? "");
               spoken += v;
               patch((t) => ({ ...t, text: t.text + v }));
+            } else if (f.t === "replace") {
+              // An output guard rejected the streamed answer; show the rule-based one instead.
+              const v = String(f.v ?? "");
+              spoken = v;
+              patch((t) => ({ ...t, text: v }));
             } else if (f.t === "done") {
               action = (f.action as SiteAction | null) ?? null;
               responseMode = f.mode as Turn["mode"];
@@ -329,6 +337,12 @@ export function AskPanel({ onOpenProject, onAction, onClose, initialQuestion }: 
         {turns.length === 0 ? (
           <div>
             <p style={{ margin: "0 0 14px", fontSize: 14, color: "var(--ink-2)", lineHeight: 1.6 }}>{assistant.intro}</p>
+            <p style={{ margin: "0 0 14px", fontSize: 13, color: "var(--ink-2)" }}>
+              Hiring?{" "}
+              <a href="/match" style={{ color: "var(--ink)", textUnderlineOffset: 3 }}>
+                Paste a job description into JD Match →
+              </a>
+            </p>
             <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
               {assistant.suggestions.map((s) => (
                 <button key={s} type="button" className="kn-ask-sugg" onClick={() => ask(s)} disabled={busy}>

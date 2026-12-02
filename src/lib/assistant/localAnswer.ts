@@ -108,6 +108,23 @@ export function localAnswer(question: string): LocalAnswer {
     return { text: `His résumé is at ${site.url}${site.resume}, and the Experience section below covers the same ground.`, projectIds: [], action: { kind: "scroll_to", value: "experience" } };
   }
 
+  if (any(q, ["job description", "jd", "job post", "job spec", "role requirements", "match this role", "fit this role"])) {
+    return { text: `Paste the description into JD Match at ${site.url}/match. It checks every skill the role names against his projects and roles, and lists the gaps plainly, all in your browser.`, projectIds: [], action: null };
+  }
+
+  // Education and location: their trigger words appear nowhere in the project data either.
+  // Both were gaps the eval set found (evals/ask-cases.json: education, location).
+  if (any(q, ["study", "studied", "education", "degree", "college", "university", "qualification", "mca", "graduate"])) {
+    const edu = experience.items.find((i) => /\b(MCA|BCA|B\.?Tech|M\.?Tech|Master|Bachelor)\b/i.test(i.role));
+    if (edu) {
+      return { text: `${edu.role} from ${edu.org} (${edu.period}). ${edu.desc.split(". ")[0]}.`, projectIds: [], action: { kind: "scroll_to", value: "experience" } };
+    }
+  }
+
+  if (any(q, ["based", "location", "located", "where is he", "where does he live", "city", "relocat", "remote", "time zone", "timezone"])) {
+    return { text: `He's based in ${site.location.replace(/ · Remote$/, "")}, and open to remote work. Email ${site.email} to talk about location.`, projectIds: [], action: { kind: "scroll_to", value: "contact" } };
+  }
+
   // Fit / suitability: lay out the evidence from structured data; never pass the verdict
   // itself (that judgement belongs to the person hiring).
   if (any(q, ["fit for", "a fit", "good fit", "suitable", "qualified", "right for", "why should", "senior"])) {
@@ -131,7 +148,7 @@ export function localAnswer(question: string): LocalAnswer {
     return { text: thirdPersonSummary(), projectIds: [], action: { kind: "scroll_to", value: "about" } };
   }
 
-  if (!strong && any(q, ["years", "how long", "experience", "seniority", "currently", "where does he work", "employer", "company"])) {
+  if (!strong && any(q, ["years", "how long", "experience", "seniority", "currently", "where does he work", "work now", "works now", "working now", "work at", "current role", "current job", "employer", "company"])) {
     const text = current
       ? `He's been shipping for about ${about.stats[0].value} years and is currently ${current.role} at ${current.org} (${current.period}). Before that: ${experience.items[1].role} at ${experience.items[1].org}.`
       : thirdPersonSummary();
