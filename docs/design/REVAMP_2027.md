@@ -85,17 +85,37 @@ Without hue, each job colour used to do moves to something else:
 | Rhythm | — | the Services band inverts to the opposite theme: the page's one big contrast moment |
 
 Dark mode stops at `#0a0a0a` / `#ededed`, not pure black and white, to avoid halation on OLED
-phones. "Accent" survives as a role name in the code and resolves to ink.
+phones.
+
+### Accent: one hue on top of Mono (2026-12-03, [ADR 0003](../decisions/0003-accent-palettes.md))
+
+Surfaces, text and lines stay grey. The accent role (filled pills, indices, the drawn
+underline, live dots, the signal field) takes one hue, picked by `<html data-palette>`:
+
+| Palette | Light (`--hue-l`) | Dark (`--hue-d`) | Worst contrast, light / dark |
+|---|---|---|---|
+| mono | `#0a0a0a` | `#ededed` | 16.6 / 14.6 |
+| **oxblood** (default) | `#8c1d2f` | `#e8647c` | 7.6 / 5.3 |
+| plum | `#73296f` | `#df93d8` | 7.7 / 7.6 |
+| ultraviolet | `#5a3fd4` | `#a99bff` | 5.7 / 7.2 |
+| redline | `#c41230` | `#ff6b6b` | 5.1 / 6.1 |
+| parrot | `#137035` | `#4fd67a` | 5.2 / 9.1 |
+
+"Worst" is against surface-2, the darkest light surface and lightest dark one. Text on a filled
+accent is white in light mode and `#0a0a0a` in dark. The inverted band uses the opposite
+theme's value. `PALETTE` in `src/app/layout.tsx` sets the default; `?palette=<name>` previews
+another for the tab's session. `check:palette` allows hue only between the `palette:start` and
+`palette:end` markers in `globals.css`.
 
 | Token | Light | Dark | Contrast vs canvas (light / dark) |
 |---|---|---|---|
 | canvas | `#f4f4f4` | `#0a0a0a` | — |
 | surface / surface-2 | `#ffffff` / `#ebebeb` | `#141414` / `#1c1c1c` | — |
-| ink (= accent) | `#0a0a0a` | `#ededed` | 18.0 / 16.9 |
+| ink | `#0a0a0a` | `#ededed` | 18.0 / 16.9 |
 | ink-2 | `#2e2e2e` | `#c4c4c4` | 12.3 / 11.4 |
 | muted (also field and ghost-button borders) | `#666666` | `#8c8c8c` | 5.2 / 5.9 |
 | hairline (decorative only) | `#dcdcdc` | `#262626` | 1.25 / 1.31 |
-| accent-ink on accent | `#ffffff` on ink | `#0a0a0a` on ink | 19.8 / 16.9 |
+| accent-ink on accent | `#ffffff` | `#0a0a0a` | see Accent table |
 
 ### Type, shape, glass
 

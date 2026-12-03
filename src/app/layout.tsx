@@ -63,16 +63,23 @@ const jsonLd = {
 
 // No-FOUC theme boot: set html.dark before paint (default dark).
 const themeBoot = `(function(){try{var s=localStorage.getItem('kn-theme');var d=s?s==='dark':true;document.documentElement.classList.toggle('dark',d);}catch(e){document.documentElement.classList.add('dark');}})();`;
+// Accent palette (globals.css palette layer, ADR 0003). PALETTE is what visitors get;
+// ?palette=<name> previews another for the rest of the tab's session (try one on a preview
+// deployment before changing the default). Unknown names are ignored.
+const PALETTE = "oxblood";
+const PALETTES = ["mono", "oxblood", "plum", "ultraviolet", "redline", "parrot"];
+const paletteBoot = `(function(){try{var ok=${JSON.stringify(PALETTES)};var q=new URLSearchParams(location.search).get('palette');if(q&&ok.indexOf(q)>-1)sessionStorage.setItem('kn-palette',q);var p=sessionStorage.getItem('kn-palette');if(p&&ok.indexOf(p)>-1)document.documentElement.setAttribute('data-palette',p);}catch(e){}})();`;
 // Intro boot: repeat visits in a session and reduced-motion users never paint the intro
 // overlay at all (it's server-rendered so first visits don't flash the page underneath).
 const introBoot = `(function(){try{if(sessionStorage.getItem('kn-intro')==='1'||matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.setAttribute('data-intro','skip');}catch(e){}})();`;
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" data-palette={PALETTE} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeBoot }} />
         <script dangerouslySetInnerHTML={{ __html: introBoot }} />
+        <script dangerouslySetInnerHTML={{ __html: paletteBoot }} />
         {/* Without JS the intro could never lift, so it must never show. */}
         <noscript>
           <style>{`.kn-intro{display:none!important}.kn-min{transform:none!important}`}</style>
