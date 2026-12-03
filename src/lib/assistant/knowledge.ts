@@ -41,6 +41,7 @@ export function buildKnowledge(): string {
     ``,
     `## Freelance and client projects`,
     `${services.hire.lead} ${services.hire.note} Enquiries by email.`,
+    `How it works: ${services.hire.steps.map((st) => `${st.title} (${st.desc})`).join("; ")}`,
     services.hire.offers.map((o) => `- ${o.title}: ${o.desc}`).join("\n"),
     ``,
     `## Stack`,

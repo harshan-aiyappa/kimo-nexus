@@ -35,6 +35,15 @@ export function Services() {
           <h3 className="kn-hire-title">{services.hire.title}</h3>
           <p className="kn-hire-lead">{services.hire.lead}</p>
         </div>
+        <ol className="kn-hire-steps">
+          {services.hire.steps.map((st, i) => (
+            <li key={st.title}>
+              <span className="kn-hire-step-no">{String(i + 1).padStart(2, "0")}</span>
+              <b>{st.title}</b>
+              <span>{st.desc}</span>
+            </li>
+          ))}
+        </ol>
         <ul className="kn-hire-offers">
           {services.hire.offers.map((o) => (
             <li key={o.title}>

@@ -143,6 +143,7 @@
       "question": "Does he take freelance projects? We need a web app with an AI assistant.",
       "matchAny": [
         "\\bfreelance\\b",
+        "\\bclients?\\b",
         "client projects?",
         "\\btakes? on\\b"
       ],

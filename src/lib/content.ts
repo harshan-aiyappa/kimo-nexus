@@ -77,16 +77,21 @@ export const services = {
   // site (projects, Experience), so nothing here claims more than the rest of the page shows.
   hire: {
     title: "Freelance & client projects",
-    lead: "Alongside my role, I take on a small number of client projects, from a first prototype to a production launch.",
+    lead: "Have a requirement or a problem worth solving? Bring it to me. Alongside my role, I work with a small number of clients, from a first prototype to a production launch.",
+    steps: [
+      { title: "Talk it through", desc: "Over coffee or a call. You bring the requirement; I ask the questions that shape it." },
+      { title: "Propose a solution", desc: "The approach, scope and plan, in plain words, before any code." },
+      { title: "Build and hand over", desc: "Built to production standard, shipped, and handed over with docs." },
+    ],
     offers: [
       { title: "AI solutions", desc: "Assistants and RAG over your own documents, voice agents, LLM features inside an existing product, and workflow automation." },
       { title: "Web apps", desc: "Next.js and React front ends with a Node.js or FastAPI backend, from dashboards to customer-facing products." },
       { title: "Mobile apps", desc: "Cross-platform React Native apps for iOS and Android, sharing one backend and one API with the web app." },
       { title: "Backend & cloud", desc: "APIs, data pipelines, and Docker and AWS deployments, with the monitoring to run them." },
     ],
-    note: "Scoped up front, built to the same standard as the work above, and handed over with docs.",
-    cta: "Tell me about your project",
-    subject: "Project enquiry from your portfolio",
+    note: "In Bangalore or Mysore, coffee works. Anywhere else, a video call does.",
+    cta: "Let's talk over coffee",
+    subject: "Project enquiry: let's talk",
   },
 } as const;
 
