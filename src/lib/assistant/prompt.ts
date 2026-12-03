@@ -19,10 +19,13 @@ import { projects } from "@/lib/work";
 // Checked live against https://openrouter.ai/api/v1/models on 2026-12-01: laguna-xs-2.1 and
 // gpt-oss-20b free slugs were retired, and with a dead head model every request fell back to
 // local mode. Run `node scripts/check-models.mjs` before trusting this list again.
+// Reordered 2026-12-03: Nemotron served 18/18 eval answers and every live answer checked, while
+// both Gemma free endpoints (Google AI Studio) reported no uptime on OpenRouter, so every request
+// paid for a failed Gemma attempt first. Gemma stays as the fallback in case Nemotron goes.
 const FALLBACK_CHAIN = [
-  "google/gemma-4-26b-a4b-it:free", // ~3-20s, reliably well-formed (measured on this prompt)
+  "nvidia/nemotron-3.5-lightning:free", // ~0.3s to first token, ~0.6s total; scored by evals/ask-cases.json
+  "google/gemma-4-26b-a4b-it:free", // well-formed on this prompt when its free endpoint has capacity
   "google/gemma-4-31b-it:free", // same family and format, larger
-  "nvidia/nemotron-3.5-lightning:free", // fast fallback; not yet measured on this prompt
 ];
 
 /**
