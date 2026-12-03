@@ -16,6 +16,7 @@ import { clientIp, refund, remainingToday, take } from "@/lib/assistant/ratelimi
 import { captureAiGeneration } from "@/lib/posthog-ai";
 import { redact } from "@/lib/assistant/redact";
 import { echoesInjectedText, misattributedProjects, stripSourceTalk } from "@/lib/assistant/guards";
+import { IDLE, STREAM_IDLE_MS, readOrIdle } from "@/lib/assistant/idle";
 import { site } from "@/lib/content";
 import { after } from "next/server";
 import { emitPostHogLog, schedulePostHogLogFlush } from "@/lib/posthog-logs";
@@ -258,7 +259,15 @@ export async function POST(req: Request) {
 
     try {
       for (;;) {
-        const { done, value } = await reader.read();
+        // Before the first token the 45 s request timeout applies (queues are normal); once text is
+        // flowing, a long silence means the provider is holding a finished stream open.
+        const r = acc ? await readOrIdle(reader.read(), STREAM_IDLE_MS) : await reader.read();
+        if (r === IDLE) {
+          finishReason ??= "idle_after_text";
+          reader.cancel().catch(() => {});
+          break;
+        }
+        const { done, value } = r;
         if (done) break;
         sse += decoder.decode(value, { stream: true });
 
