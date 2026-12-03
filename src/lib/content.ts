@@ -26,7 +26,7 @@ export const site = {
   // Live local-time chip in the hero + About bento.
   city: "Bangalore",
   timeZone: "Asia/Kolkata",
-  availability: "Available for select work",
+  availability: "Open to roles · taking freelance projects",
 } as const;
 
 export const socials = [
@@ -73,6 +73,26 @@ export const services = {
     { icon: "layers", title: "Full-Stack Product", desc: "React, Next.js, TypeScript with Node/FastAPI behind — from design system to deployed product." },
     { icon: "server", title: "Infra & Cloud", desc: "Docker, AWS, Kubernetes, CI/CD, and the observability that keeps it all honest in production." },
   ],
+  // Freelance / client work, written as capabilities. Each offer is backed by work elsewhere on this
+  // site (projects, Experience), so nothing here claims more than the rest of the page shows.
+  hire: {
+    title: "Freelance & client projects",
+    lead: "Have a requirement or a problem worth solving? Bring it to me. I take on freelance and client projects for startups, businesses and teams, from a first prototype to a production launch.",
+    steps: [
+      { title: "Talk it through", desc: "Over coffee or a call. You bring the requirement; I ask the questions that shape it." },
+      { title: "Propose a solution", desc: "The approach, scope and plan, in plain words, before any code." },
+      { title: "Build and hand over", desc: "Built to production standard, shipped, and handed over with docs." },
+    ],
+    offers: [
+      { title: "AI solutions", desc: "Assistants and RAG over your own documents, voice agents, LLM features inside an existing product, and workflow automation." },
+      { title: "Web apps", desc: "Next.js and React front ends with a Node.js or FastAPI backend, from dashboards to customer-facing products." },
+      { title: "Mobile apps", desc: "Cross-platform React Native apps for iOS and Android, sharing one backend and one API with the web app." },
+      { title: "Backend & cloud", desc: "APIs, data pipelines, and Docker and AWS deployments, with the monitoring to run them." },
+    ],
+    note: "In Bangalore or Mysore, coffee works. Anywhere else, a video call does.",
+    cta: "Let's talk over coffee",
+    subject: "Project enquiry: let's talk",
+  },
 } as const;
 
 // Every tool here is on the résumé or proven in a linked repo's code (audit 2026-11-24).
@@ -119,7 +139,7 @@ export const testimonials = {
 
 export const contact = {
   headline: ["Let's build", "{accent:something}."],
-  sub: "Open to senior full-stack / AI engineering roles and select collaborations. The fastest way to reach me is email.",
+  sub: "Open to senior full-stack / AI engineering roles, and to freelance projects: AI solutions, web and mobile apps. The fastest way to reach me is email.",
   email: site.email,
 } as const;
 

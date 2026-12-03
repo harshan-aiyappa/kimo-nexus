@@ -33,6 +33,16 @@ if (token && host) {
     },
     { capture: true },
   );
+
+  // Freelance enquiries: the "Tell me about your project" link under Services.
+  document.addEventListener(
+    "click",
+    (e) => {
+      const link = (e.target as Element | null)?.closest?.("a[data-ph-freelance]");
+      if (link) posthog.capture("freelance_enquiry_clicked", { placement: link.getAttribute("data-ph-freelance") ?? "services" });
+    },
+    { capture: true },
+  );
 } else if (process.env.NODE_ENV === "development") {
   const missingVariable = token ? "NEXT_PUBLIC_POSTHOG_HOST" : "NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN";
   console.error(
