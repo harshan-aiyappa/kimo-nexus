@@ -77,7 +77,7 @@ export const services = {
   // site (projects, Experience), so nothing here claims more than the rest of the page shows.
   hire: {
     title: "Freelance & client projects",
-    lead: "Have a requirement or a problem worth solving? Bring it to me. Alongside my role, I work with a small number of clients, from a first prototype to a production launch.",
+    lead: "Have a requirement or a problem worth solving? Bring it to me. I take on freelance and client projects for startups, businesses and teams, from a first prototype to a production launch.",
     steps: [
       { title: "Talk it through", desc: "Over coffee or a call. You bring the requirement; I ask the questions that shape it." },
       { title: "Propose a solution", desc: "The approach, scope and plan, in plain words, before any code." },

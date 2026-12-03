@@ -100,7 +100,7 @@ export function localAnswer(question: string): LocalAnswer {
   if (any(q, ["freelance", "freelancing", "contract work", "contractor", "consult", "side project", "outsourc", "build an app", "build a website", "build us", "build me", "for my company", "for my startup", "for our company", "take on projects", "client project", "agency"])) {
     const offers = services.hire.offers.map((o) => (o.title.startsWith("AI") ? o.title : o.title.toLowerCase()));
     return {
-      text: `Yes. Alongside his role, he works with a small number of clients on ${list(offers)}. Bring the requirement: he'll talk it through over coffee or a call, propose a solution, then build it. Email ${site.email} to start.`,
+      text: `Yes. He takes on freelance and client projects: ${list(offers)}. Bring the requirement: he'll talk it through over coffee or a call, propose a solution, then build it. Email ${site.email} to start.`,
       projectIds: [],
       action: { kind: "scroll_to", value: "services" },
     };
