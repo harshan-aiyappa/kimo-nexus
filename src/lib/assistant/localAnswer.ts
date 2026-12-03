@@ -157,7 +157,7 @@ export function localAnswer(question: string): LocalAnswer {
 
   if (ranked.length === 0) {
     return {
-      text: `I don't have anything on that in his portfolio data — I only know what's on this page. For anything beyond it, email him at ${site.email}.`,
+      text: `I don't have anything on that. For anything beyond what's on this page, email him at ${site.email}.`,
       projectIds: [],
       action: null,
     };

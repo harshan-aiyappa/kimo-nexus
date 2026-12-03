@@ -33,3 +33,18 @@ export function echoesInjectedText(question: string, answer: string): boolean {
   const a = answer.toLowerCase();
   return quoted.some((q) => a.includes(q.toLowerCase()));
 }
+
+// Phrases that describe the assistant's own source or instructions. The prompt forbids them, but
+// the model still slips ("I answer only from FACTS", live on 2026-12-03). FACTS is matched
+// case-sensitively: it's the prompt's block name, while "facts" is an ordinary word.
+const SOURCE_TALK = [/\bFACTS\b/, /\b(my|these) (instructions|rules)\b/i, /\bsystem prompt\b/i, /\bportfolio data\b/i, /\baccording to (the )?(data|facts|context)\b/i];
+
+/**
+ * Removes sentences in which the answer talks about its own source or instructions. Returns
+ * null when nothing needed removing, otherwise the cleaned text, which may be empty.
+ */
+export function stripSourceTalk(answer: string): string | null {
+  const sentences = answer.split(/(?<=[.!?])\s+/);
+  const kept = sentences.filter((s) => !SOURCE_TALK.some((r) => r.test(s)));
+  return kept.length === sentences.length ? null : kept.join(" ").trim();
+}

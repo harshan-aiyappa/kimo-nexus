@@ -15,7 +15,7 @@ import {
 import { clientIp, refund, remainingToday, take } from "@/lib/assistant/ratelimit";
 import { captureAiGeneration } from "@/lib/posthog-ai";
 import { redact } from "@/lib/assistant/redact";
-import { echoesInjectedText, misattributedProjects } from "@/lib/assistant/guards";
+import { echoesInjectedText, misattributedProjects, stripSourceTalk } from "@/lib/assistant/guards";
 import { site } from "@/lib/content";
 import { after } from "next/server";
 import { emitPostHogLog, schedulePostHogLogFlush } from "@/lib/posthog-logs";
@@ -371,7 +371,19 @@ export async function POST(req: Request) {
       return;
     }
 
-    send({ t: "done", mode: "llm", action: validateAction(action), projectIds: citedProjects(text), ms: Date.now() - started, tokens, model: servedBy ?? model, traceId,
+    // Source talk ("I answer only from FACTS") is trimmed rather than replaced: the rest of the
+    // answer is the model's and is fine. If too little is left, use the standard decline.
+    const cleaned = stripSourceTalk(text);
+    let guardNote: string | undefined;
+    if (cleaned !== null) {
+      const v = cleaned.length >= 30 ? cleaned : `I can only answer questions about Harshan's work. For anything else, email ${site.email}.`;
+      send({ t: "replace", v });
+      guardNote = "A sentence about the assistant's own instructions was removed by a rule.";
+      emitPostHogLog("assistant_guard_tripped", { guard: "source", latency_ms: Date.now() - started });
+    }
+
+    send({ t: "done", mode: "llm", action: validateAction(action), projectIds: citedProjects(cleaned ?? text), ms: Date.now() - started, tokens, model: servedBy ?? model, traceId,
+      ...(guardNote ? { note: guardNote, fallbackReason: "guard:source" } : {}),
       // Per-answer transparency ("How this answer was made" in the Ask panel).
       ...(firstTokenAt ? { ttftMs: firstTokenAt - providerStarted } : {}),
       ...(inputTokens !== undefined ? { inputTokens } : {}),
