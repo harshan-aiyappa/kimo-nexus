@@ -3,7 +3,7 @@
 // normal Tuesday rather than an error. So it's built to actually answer, not to
 // apologise: deterministic scoring over the same facts the model would have seen.
 
-import { about, experience, site } from "@/lib/content";
+import { about, experience, services, site } from "@/lib/content";
 import { projects, type Project } from "@/lib/work";
 import type { SiteAction } from "./prompt";
 
@@ -96,9 +96,19 @@ export function localAnswer(question: string): LocalAnswer {
 
   // --- Intent shortcuts. These two win outright: their trigger words appear
   //     nowhere in the project data, so they can't be shadowing a real match. ---
+  // Freelance before generic contact: "can I hire him for a project?" is a project enquiry.
+  if (any(q, ["freelance", "freelancing", "contract work", "contractor", "consult", "side project", "outsourc", "build an app", "build a website", "build us", "build me", "for my company", "for my startup", "for our company", "take on projects", "client project", "agency"])) {
+    const offers = services.hire.offers.map((o) => (o.title.startsWith("AI") ? o.title : o.title.toLowerCase()));
+    return {
+      text: `Yes. ${services.hire.lead.replace(/^Alongside my role, I take/, "Alongside his role, he takes")} That covers ${list(offers)}. Email ${site.email} with what you need.`,
+      projectIds: [],
+      action: { kind: "scroll_to", value: "services" },
+    };
+  }
+
   if (any(q, ["email", "contact", "reach", "get in touch", "hire", "available", "availability", "interview", "call"])) {
     return {
-      text: `The fastest route is email — ${site.email}. He's open to senior full-stack and AI engineering roles, and the contact form at the bottom of this page reaches the same inbox.`,
+      text: `The fastest route is email — ${site.email}. He's open to senior full-stack and AI engineering roles and to freelance projects, and the contact form at the bottom of this page reaches the same inbox.`,
       projectIds: [],
       action: { kind: "scroll_to", value: "contact" },
     };
