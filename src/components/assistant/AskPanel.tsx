@@ -76,6 +76,7 @@ function HowItWasMade({ turn: t }: { turn: Turn }) {
   ];
   if (fellBack) rows.push(["Routing", `Asked ${shortModel(t.requestedModel)} first; OpenRouter's fallback chain served ${shortModel(t.model)}`]);
   if (!usedModel && (t.fallbackReason || t.note)) rows.push(["Why no model", t.fallbackReason ? `${t.note ?? "Model unavailable"} (${t.fallbackReason})` : t.note ?? ""]);
+  if (usedModel && t.note) rows.push(["Output check", t.note]);
   rows.push(["Speed", t.ttftMs !== undefined ? `first words in ${t.ttftMs} ms · full answer in ${t.ms} ms` : `${t.ms} ms`]);
   if (t.inputTokens !== undefined || t.outputTokens !== undefined) rows.push(["Tokens", `${t.inputTokens ?? "?"} in · ${t.outputTokens ?? "?"} out`]);
   rows.push(["Cost", usedModel ? `$${(t.costUsd ?? 0).toFixed(4)} (free model)` : "$0 (no model call)"]);
