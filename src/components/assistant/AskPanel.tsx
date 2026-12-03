@@ -115,6 +115,12 @@ export function AskPanel({ onOpenProject, onAction, onClose, initialQuestion }: 
   const [remaining, setRemaining] = useState<number | null>(null);
   const [notice, setNotice] = useState("");
 
+  // Lets the hero's signal field swell while an answer streams (globals.css, html[data-ask-busy]).
+  useEffect(() => {
+    document.documentElement.toggleAttribute("data-ask-busy", busy);
+    return () => document.documentElement.removeAttribute("data-ask-busy");
+  }, [busy]);
+
   const scrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const abortRef = useRef<AbortController | null>(null);

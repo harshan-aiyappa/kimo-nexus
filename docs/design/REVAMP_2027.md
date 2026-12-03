@@ -149,6 +149,10 @@ another for the tab's session. `check:palette` allows hue only between the `pale
 | Scroll-filled timeline | Experience | Line drawn fully |
 | Magnetic CTAs + custom cursor | Buttons, cards | Off |
 | Marquees | Stack ticker, peers | Static wrap / grid |
+| Signal field | Hero background: five accent sine lines drift sideways and breathe; they swell and quicken while Ask AI streams an answer (`html[data-ask-busy]`) | Still lines |
+| Lit grid | Hero grid picks up the accent in a 220px circle under a fine pointer (CSS variables written once per pointer move, no running loop) | Off |
+
+The hero background pauses (`animation-play-state`) once it leaves the viewport.
 
 Easing `cubic-bezier(.22,1,.36,1)` for enter. Stagger 60–90ms. Only `transform`, `opacity` and
 `clip-path` are animated.
