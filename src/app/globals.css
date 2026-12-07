@@ -296,6 +296,8 @@ html[data-intro="skip"] .kn-intro { display: none; }
 .kn-hero-proof .kn-mono { font-size: 10.5px; letter-spacing: .07em; text-transform: uppercase; }
 .kn-hero-proof a { display: inline-block; padding: 3px 0; color: var(--ink); text-decoration: underline; text-decoration-color: var(--muted); text-underline-offset: 3px; transition: text-decoration-color .2s; }
 .kn-hero-proof a:hover { text-decoration-color: var(--accent); }
+/* Touch: full 44px targets (the row is already wrapping there, so the height is free). */
+@media (max-width: 1023px), (pointer: coarse) { .kn-hero-proof a { display: inline-flex; align-items: center; min-height: 44px; padding: 0; } }
 
 /* Ask bar — AI-native entry */
 .kn-ask { display: flex; align-items: center; gap: 12px; width: min(100%, 560px); min-height: 60px; margin-top: clamp(20px, 3vh, 30px); padding: 8px 8px 8px 18px; border-radius: 999px; border: 1px solid var(--hairline); background: var(--glass); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: var(--shadow-card), var(--inner); cursor: text; text-align: left; color: var(--muted); font-size: 15px; transition: border-color .3s; }
