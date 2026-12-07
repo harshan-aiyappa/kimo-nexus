@@ -444,6 +444,7 @@ html.dark .kn-portrait { filter: grayscale(1) contrast(1.04) brightness(1.04); }
 .kn-gcard:hover .kn-cover-title { transform: translateY(-4px) scale(1.03); }
 .kn-cover-bar { display: flex; height: 8px; border-radius: 6px; overflow: hidden; gap: 2px; }
 .kn-cover-bar i { display: block; height: 100%; min-width: 3px; transform-origin: 0 50%; transition: transform .9s var(--ease); }
+.kn-cover-cap { margin-bottom: 7px; font-family: var(--fm); font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
 .kn-cover-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 10px; font-family: var(--fm); font-size: 11.5px; color: var(--ink-2); }
 .kn-cover-legend span { display: inline-flex; align-items: center; gap: 6px; }
 .kn-cover-legend b { width: 8px; height: 8px; border-radius: 2px; }

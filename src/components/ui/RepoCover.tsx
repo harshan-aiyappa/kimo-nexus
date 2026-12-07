@@ -37,6 +37,9 @@ export function RepoCover({ project: p, index, compact }: { project: Project; in
       <div className="kn-cover-title">{p.title}</div>
       {langs.length ? (
         <div className="kn-cover-langs">
+          {/* Labelled, because a demo UI can outweigh the core service (a Python pipeline with a
+              TypeScript dashboard reads as "TypeScript"): this is the repo's code, not the stack. */}
+          <div className="kn-cover-cap">Repo languages</div>
           <div className="kn-cover-bar">
             {langs.map((l, i) => (
               <i key={l.name} style={{ width: `${l.pct}%`, background: l.name === "Other" ? "var(--hairline)" : SHADE[Math.min(i, SHADE.length - 1)] }} />
