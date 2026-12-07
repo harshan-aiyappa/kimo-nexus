@@ -123,7 +123,7 @@ export type TermMatch = { term: string; area: string; evidence: Evidence[]; stre
 function evidenceFor(term: Term): Evidence[] {
   const out: Evidence[] = [];
   for (const p of projects) {
-    const raw = `${p.title} ${p.desc} ${p.tech.join(" ")}`;
+    const raw = `${p.title} ${p.category} ${p.desc} ${p.tech.join(" ")}`; // category: DocMind AI is "RAG" there
     const hay = `${raw} ${raw.replace(/-/g, " ")}`; // "Event-sourcing" should match "event sourcing"
     if (term.aliases.test(hay)) out.push({ kind: "project", label: p.title, href: p.url || undefined });
   }

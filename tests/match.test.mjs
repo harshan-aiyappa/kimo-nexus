@@ -50,3 +50,11 @@ test("hyphenated descriptions still count as evidence", () => {
   const labels = ev.evidence.map((e) => e.label);
   assert.ok(labels.includes("ChronicleLedger") && labels.includes("EventReplay"), labels.join(", "));
 });
+
+// Round-3 review: "RAG" found only the Lingotran role, never DocMind AI, whose category is RAG.
+test("a project's category counts as evidence", () => {
+  const r = matchJD("We need someone who has built RAG systems.");
+  const rag = r.matched.find((m) => m.term === "RAG");
+  assert.ok(rag, JSON.stringify(r));
+  assert.ok(rag.evidence.some((e) => e.kind === "project" && e.label === "DocMind AI"), JSON.stringify(rag.evidence));
+});

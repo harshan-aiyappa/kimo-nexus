@@ -106,7 +106,7 @@ export function JdMatch() {
                             .map((e, i) => (
                               <span key={e.label}>
                                 {i ? " · " : ""}
-                                {e.href ? <a href={e.href}>{e.label}</a> : e.label}
+                                {e.href ? <a href={e.href} target="_blank" rel="noopener noreferrer">{e.label}</a> : e.label}
                               </span>
                             ))}
                         </span>
