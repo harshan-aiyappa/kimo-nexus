@@ -248,3 +248,26 @@ test("?me=1 opts this browser out: nothing is sent, it sticks, and ?me=0 undoes 
   expect(await optOutKeys()).toEqual([]);
   expect(new URL(String(ph.find("$pageview")!.properties.$current_url)).search).toBe("");
 });
+
+test.describe("a crawler user agent", () => {
+  test.use({ userAgent: "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)" });
+
+  test("sends nothing to PostHog, even when it uses the page", async ({ page }) => {
+    const ph = await capturePostHog(page);
+    let dropped = false;
+    page.on("console", (m) => {
+      if (m.text().includes("user agent looks like a bot")) dropped = true;
+    });
+
+    await page.goto("/");
+    // posthog-js warns once when its bot filter drops an event; that's the filter engaging.
+    await expect.poll(() => dropped, { timeout: 15_000 }).toBe(true);
+
+    const input = await openAsk(page);
+    await input.fill("What did Harshan build with Kafka?");
+    await input.press("Enter");
+    await expect(page.locator(".kn-ask-a").last()).not.toBeEmpty({ timeout: 15_000 });
+
+    expect(ph.events).toEqual([]);
+  });
+});
