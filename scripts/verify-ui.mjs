@@ -321,6 +321,8 @@ await group("drawers", async () => {
   for (const [w, theme] of [[1440, "dark"], [390, "light"]]) {
     const { ctx, page, errors } = await open(w, theme);
     const bad = [];
+    // The archive's first rows skip the gallery six; they sit behind "Show all".
+    await page.locator("#archive button", { hasText: /^Show all/ }).click();
     for (const t of FEATURED) {
       await page.locator(".kn-row-btn", { hasText: t }).first().click();
       await page.waitForTimeout(250);
