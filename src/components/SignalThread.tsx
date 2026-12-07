@@ -62,34 +62,81 @@ export function SignalThread() {
       svg.setAttribute("height", String(docH));
       svg.setAttribute("viewBox", `0 0 ${W} ${docH}`);
 
+      // Layout position, ignoring transforms. getBoundingClientRect includes the 24px
+      // translate of a Reveal that hasn't played yet, which put every node 24px under its
+      // label until the next resize (persona review, round 3).
       const abs = (el: Element) => {
-        const r = el.getBoundingClientRect();
-        return { x: r.left + window.scrollX, y: r.top + window.scrollY, w: r.width, h: r.height };
+        if (!(el instanceof HTMLElement)) {
+          const r = el.getBoundingClientRect();
+          return { x: r.left + window.scrollX, y: r.top + window.scrollY, w: r.width, h: r.height };
+        }
+        let x = 0;
+        let y = 0;
+        for (let n: HTMLElement | null = el; n; n = n.offsetParent as HTMLElement | null) {
+          x += n.offsetLeft;
+          y += n.offsetTop;
+        }
+        return { x, y, w: el.offsetWidth, h: el.offsetHeight };
       };
       const wrap = document.querySelector(".kn-wrap");
       const wr = wrap ? abs(wrap) : { x: 0, w: W };
       const right = Math.min(W - 24, wr.x + wr.w - 28);
       const gx = abs(markers[0]).x - 22; // the gutter column, just left of "(0N)"
 
-      // Where the content before a marker's section ends: the bottom of the previous block's
-      // children (its padding is part of the empty band). Null if there is nothing above.
-      const contentEndBefore = (m: Element): number | null => {
-        let el = (m.closest("section") ?? m.parentElement)?.previousElementSibling ?? null;
+      // The block above a marker's section. An inverted band wraps its section in a
+      // div.kn-band, so step out of that wrapper first.
+      const blockBefore = (m: Element): Element | null => {
+        let start = m.closest("section") ?? m.parentElement;
+        if (start?.parentElement?.classList.contains("kn-band")) start = start.parentElement;
+        let el = start?.previousElementSibling ?? null;
         while (el && !el.getBoundingClientRect().height) el = el.previousElementSibling;
-        if (!el) return null;
-        const kids = el.tagName === "SECTION" && el.children.length ? [...el.children] : [el];
-        return Math.max(...kids.map((k) => k.getBoundingClientRect().bottom)) + window.scrollY;
+        return el;
+      };
+      // Where that block's content ends: the bottom of its children (its padding is part of
+      // the empty band). For a band, the section inside it, so the line leaves the panel by
+      // a sweep through its straight bottom edge rather than down through its corner.
+      const contentEnd = (el: Element): number => {
+        const sec = el.classList.contains("kn-band") ? (el.querySelector("section") ?? el) : el;
+        const kids = sec.tagName === "SECTION" && sec.children.length ? [...sec.children] : [sec];
+        return Math.max(...kids.map((k) => { const b = abs(k); return b.y + b.h; }));
       };
 
       let d = "";
       let py = -Infinity;
       const pts: { x: number; y: number; marker: Element }[] = [];
 
+      // An inverted band (.kn-band) draws a rounded panel inset from the page edge, and the
+      // gutter sits inside its corner. Left alone, the waveform before a band's index straddled
+      // the panel's top edge and swung across its left edge (review r3, 1024 and below). So in
+      // a band the wave starts below the corner and its swing stays inside the panel.
+      const bandOf = (m: Element) => {
+        const host = m.closest(".kn-band");
+        if (!host) return null;
+        const b = abs(host);
+        const cs = getComputedStyle(host, "::before");
+        const edge = b.x + (parseFloat(cs.marginLeft) || 0);
+        const radius = parseFloat(cs.borderTopLeftRadius) || 0;
+        return { top: b.y + radius + 6, amp: Math.min(11, gx - edge - 5) };
+      };
+      // The bottom of the band a marker's section follows, if it follows one.
+      const bandAbove = (prev: Element | null) => {
+        if (!prev?.classList.contains("kn-band")) return null;
+        const b = abs(prev);
+        return b.y + b.h;
+      };
+
       markers.forEach((m, i) => {
         const r = abs(m);
         const ny = r.y + r.h / 2;
-        const waveTop = ny - 120;
-        const bandTop = Math.max((contentEndBefore(m) ?? ny - 200) + 28, py + 8);
+        const inBand = bandOf(m);
+        const prev = blockBefore(m);
+        const exitY = bandAbove(prev);
+        // Waves start clear of a panel's edge: below its top corner, or below its bottom.
+        let waveTop = ny - 120;
+        if (inBand) waveTop = Math.min(ny - 40, Math.max(waveTop, inBand.top));
+        if (exitY !== null) waveTop = Math.min(ny - 40, Math.max(waveTop, exitY + 16));
+        const maxAmp = inBand ? (inBand.amp >= 3 ? inBand.amp : 0) : 11;
+        const bandTop = Math.max((prev ? contentEnd(prev) : ny - 200) + 28, py + 8);
         if (!d) {
           d = `M ${gx} ${bandTop}`;
         } else {
@@ -97,10 +144,13 @@ export function SignalThread() {
         }
         py = bandTop;
         // The sweep, only inside the empty band; y increases along every control point, so
-        // the path stays monotonic in y. Bands too short for a readable curve stay straight.
+        // the path stays monotonic in y. Bands too short for a readable curve stay straight,
+        // except into an inverted band: there a short, narrow sweep carries the line in
+        // through the panel's straight top edge instead of across its rounded corner.
         const band = waveTop - bandTop;
-        if (band >= 90) {
-          const swingX = i % 2 === 0 ? right : gx + (right - gx) * 0.6;
+        if (band >= (inBand || exitY !== null ? 36 : 90)) {
+          const full = i % 2 === 0 ? right : gx + (right - gx) * 0.6;
+          const swingX = band >= 90 ? full : Math.min(full, gx + band * 2.5);
           d += ` C ${swingX} ${(bandTop + band * 0.1).toFixed(1)}, ${swingX} ${(bandTop + band * 0.9).toFixed(1)}, ${gx} ${waveTop.toFixed(1)}`;
           py = waveTop;
         }
@@ -110,7 +160,7 @@ export function SignalThread() {
         const steps = 36;
         for (let k = 1; k <= steps; k++) {
           const t = k / steps;
-          const amp = 11 * Math.sin(Math.PI * t);
+          const amp = maxAmp * Math.sin(Math.PI * t);
           d += ` L ${(gx + amp * Math.sin(t * Math.PI * 6)).toFixed(1)} ${(y0 + (ny - y0) * t).toFixed(1)}`;
         }
         py = ny;
