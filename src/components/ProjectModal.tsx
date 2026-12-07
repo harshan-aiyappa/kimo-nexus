@@ -57,7 +57,7 @@ export function ProjectModal({ project, onClose }: { project: Project | null; on
           {p.action === "repo" ? (
             <a href={p.url} target="_blank" rel="noopener noreferrer" onClick={() => {
               if (posthog.__loaded) posthog.capture("portfolio_repository_opened", { project_id: p.id, project_category: p.category });
-            }} style={{ display: "inline-flex", alignItems: "center", gap: 8, height: 46, padding: "0 20px", borderRadius: 12, background: "var(--accent)", color: "var(--accent-ink)", fontWeight: 600, fontSize: 14 }}>
+            }} style={{ display: "inline-flex", alignItems: "center", gap: 8, height: 46, padding: "0 20px", borderRadius: 12, background: "var(--fill)", color: "var(--fill-ink)", fontWeight: 600, fontSize: 14 }}>
               View on GitHub <ArrowUpRight size={16} strokeWidth={2} />
             </a>
           ) : p.action === "prop" ? (

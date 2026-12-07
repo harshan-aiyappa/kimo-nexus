@@ -474,7 +474,7 @@ export function AskPanel({ onOpenProject, onAction, onClose, initialQuestion }: 
             aria-label={micLabel}
             aria-pressed={dictation.listening}
             title={assistant.micHint}
-            style={{ ...iconBtn, ...(dictation.listening ? { background: "var(--accent)", color: "var(--accent-ink)", borderColor: "var(--accent)" } : null) }}
+            style={{ ...iconBtn, ...(dictation.listening ? { background: "var(--fill)", color: "var(--fill-ink)", borderColor: "var(--fill)" } : null) }}
           >
             {dictation.listening ? <Square size={15} strokeWidth={2.2} /> : <Mic size={17} strokeWidth={1.8} />}
           </button>
@@ -492,7 +492,7 @@ export function AskPanel({ onOpenProject, onAction, onClose, initialQuestion }: 
           </button>
         ) : null}
 
-        <button type="submit" disabled={busy || !input.trim()} aria-label={assistant.send} style={{ ...iconBtn, background: "var(--accent)", color: "var(--accent-ink)", borderColor: "var(--accent)", opacity: busy || !input.trim() ? 0.45 : 1 }}>
+        <button type="submit" disabled={busy || !input.trim()} aria-label={assistant.send} style={{ ...iconBtn, background: "var(--fill)", color: "var(--fill-ink)", borderColor: "var(--fill)", opacity: busy || !input.trim() ? 0.45 : 1 }}>
           {busy ? <Loader2 size={16} strokeWidth={2} className="kn-spin" /> : <CornerDownLeft size={16} strokeWidth={2} />}
         </button>
       </form>
