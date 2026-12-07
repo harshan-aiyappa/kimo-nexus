@@ -482,7 +482,7 @@ html.dark .kn-portrait { filter: grayscale(1) contrast(1.04) brightness(1.04); }
 .kn-cover-legend span { display: inline-flex; align-items: center; gap: 6px; }
 .kn-cover-legend b { width: 8px; height: 8px; border-radius: 2px; }
 .kn-cover-legend em { font-style: normal; color: var(--muted); }
-.kn-cover-path { margin-top: 8px; font-family: var(--fm); font-size: 11px; color: var(--muted); }
+.kn-cover-path { display: flex; align-items: center; gap: 6px; margin-top: 8px; font-family: var(--fm); font-size: 11px; color: var(--muted); }
 .kn-cover--compact { padding: 16px; }
 /* Narrow covers (phone strip, hover preview): drop the repo path and third language so the
    drawing keeps at least ~60px instead of being squeezed to a sliver. */
@@ -508,8 +508,10 @@ html.dark .kn-gcard:hover .kn-thumb, html.dark .kn-row:hover .kn-thumb { filter:
 .kn-modal-close { position: absolute; top: 14px; right: 14px; z-index: 3; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border-radius: 12px; border: 1px solid var(--hairline); background: color-mix(in srgb, var(--surface) 82%, transparent); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); color: var(--ink); cursor: pointer; }
 .kn-modal--drawer { justify-content: flex-end; align-items: stretch; padding: 0; }
 .kn-modal--drawer .kn-modal-panel { width: min(720px, 100%); height: 100dvh; max-height: none; border-radius: 22px 0 0 22px; border-right: 0; }
-/* Sticky so the drawer can always be closed mid-read; the negative margin tucks the cover under it. */
-.kn-modal--drawer .kn-modal-close { position: sticky; top: 14px; margin: 14px 14px -58px auto; }
+/* Sticky so the drawer can always be closed mid-read; solid, so text never scrolls under the button. */
+.kn-modal-bar { position: sticky; top: 0; z-index: 3; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 12px 10px clamp(22px, 3vw, 32px); background: var(--surface); border-bottom: 1px solid var(--hairline); }
+.kn-modal-bar .kn-modal-close { position: static; background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.kn-modal-bar-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--fm); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
 .kn-modal--drawer .kn-thumb-wrap { aspect-ratio: 5 / 2; }
 /* The dialog prints the category above the title, so the cover drops its own copy. */
 .kn-modal-panel .kn-cover-top { display: none; }
@@ -559,8 +561,10 @@ html.dark .kn-gcard:hover .kn-thumb, html.dark .kn-row:hover .kn-thumb { filter:
 .kn-row-stack { display: none; gap: 6px; justify-content: flex-end; flex-wrap: wrap; }
 .kn-row-end { display: flex; align-items: center; gap: 10px; color: var(--muted); }
 .kn-row:hover .kn-row-end { color: var(--accent); }
+.kn-row-open { transition: transform .45s var(--ease); }
+.kn-row:hover .kn-row-open, .kn-row-btn:focus-visible .kn-row-open { transform: rotate(90deg); }
 @media (min-width: 900px) {
-  .kn-row-btn { grid-template-columns: 44px minmax(0, 1.2fr) minmax(0, .8fr) minmax(0, 1.2fr) 40px; padding: 22px 8px; }
+  .kn-row-btn { grid-template-columns: 44px minmax(0, 1.2fr) minmax(0, .8fr) minmax(0, 1.2fr) 56px; padding: 22px 8px; }
   .kn-row-cat { grid-column: auto; }
   .kn-row-stack { display: flex; }
 }

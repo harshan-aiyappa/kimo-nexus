@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform } from "framer-motion";
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, BookOpen, Lock } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowRight, BookOpen, GitBranch, Lock, Plus } from "lucide-react";
 import { projects, featuredProjects, filters, type Project } from "@/lib/work";
 import { scrollToId, scrollToY } from "@/lib/scroll";
 import { ease } from "@/lib/motion";
@@ -156,7 +156,8 @@ function StripGallery({ onOpen }: { onOpen: (p: Project) => void }) {
 }
 
 function ActionIcon({ p }: { p: Project }) {
-  if (p.action === "repo") return <ArrowUpRight size={18} strokeWidth={1.8} aria-label="Open source" />;
+  // Rows open the details drawer, so no ↗ here: that glyph promises an external link.
+  if (p.action === "repo") return <GitBranch size={16} strokeWidth={1.8} aria-label="Open source" />;
   if (p.action === "prop") return <Lock size={16} strokeWidth={1.8} aria-label="Proprietary" />;
   return <BookOpen size={16} strokeWidth={1.8} aria-label="Academic" />;
 }
@@ -233,6 +234,7 @@ function Archive({ onOpen, filter, onFilterChange }: { onOpen: (p: Project) => v
               </span>
               <span className="kn-row-end" style={{ justifyContent: "flex-end" }}>
                 <ActionIcon p={p} />
+                <Plus size={16} strokeWidth={1.8} aria-hidden="true" className="kn-row-open" />
               </span>
             </button>
           </li>

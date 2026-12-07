@@ -1,5 +1,6 @@
 import { featuredProjects, projects, type Project } from "@/lib/work";
 import data from "@/lib/repoLanguages.json";
+import { GitBranch } from "lucide-react";
 import { CoverGlyph } from "./CoverGlyph";
 
 type Lang = { name: string; pct: number };
@@ -57,7 +58,12 @@ export function RepoCover({ project: p, index, compact }: { project: Project; in
                 </span>
               ))}
           </div>
-          {!compact && slug ? <div className="kn-cover-path">github.com/harshan-aiyappa/{slug}</div> : null}
+          {/* Not a URL: the whole card is a button, so a link can't live here. The drawer has "View on GitHub". */}
+          {!compact && slug ? (
+            <div className="kn-cover-path">
+              <GitBranch size={12} strokeWidth={1.8} aria-hidden="true" /> {slug}
+            </div>
+          ) : null}
         </div>
       ) : null}
     </div>
