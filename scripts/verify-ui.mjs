@@ -367,6 +367,55 @@ await group("bento", async () => {
   await m.ctx.close();
 });
 
+// ---- Pen-drawn signature (footer) and monogram (nav) ----
+await group("pen", async () => {
+  const html = await (await fetch(BASE + "/")).text();
+  const tag = html.match(/<svg[^>]*class="kn-pen kn-sig"[^>]*>/)?.[0] ?? "";
+  const paths = (html.split('class="kn-pen kn-sig"')[1] ?? "").split("</svg>")[0].match(/<path /g)?.length ?? 0;
+  check("signature: server HTML is fully drawn (no state, all strokes)", !!tag && !tag.includes("data-state") && paths >= 8, `${paths} paths; ${tag.slice(0, 80)}`);
+
+  const strokes = (page, sel = ".kn-sig") => page.evaluate((sel) => {
+    const svg = document.querySelector(sel);
+    const ps = [...svg.querySelectorAll("path")].map((p) => getComputedStyle(p));
+    return { state: svg.dataset.state ?? null, shown: ps.filter((c) => c.visibility === "visible").length, dashed: ps.filter((c) => c.strokeDasharray !== "none").length, n: ps.length };
+  }, sel);
+  const toFooter = (page) => page.evaluate(() => { document.documentElement.style.scrollBehavior = "auto"; window.scrollTo(0, document.body.scrollHeight); });
+
+  const r = await open(1440, "light", { reduce: true });
+  await toFooter(r.page); await r.page.waitForTimeout(500);
+  const still = await strokes(r.page);
+  check("signature: reduced motion shows it drawn, nothing animates", still.state === null && still.shown === still.n && still.dashed === 0, JSON.stringify(still));
+  const mono = await strokes(r.page, ".kn-monogram");
+  check("monogram: reduced motion shows HA drawn", mono.state === null && mono.shown === 4 && mono.dashed === 0, JSON.stringify(mono));
+  await r.ctx.close();
+
+  const { ctx, page, errors } = await open(1440, "dark", { reduce: false }); // no settle(): it would scroll past the footer
+  await page.waitForTimeout(1400);
+  const mark = await strokes(page, ".kn-monogram");
+  const box = await page.evaluate(() => { const r = document.querySelector(".kn-island-mark").getBoundingClientRect(); const b = document.querySelector(".kn-monogram path").ownerSVGElement.querySelector("g").getBBox(); return { cx: r.x + r.width / 2, cy: r.y + r.height / 2, mx: r.x + b.x + b.width / 2, my: r.y + b.y + b.height / 2 }; });
+  check("monogram: HA writes itself after the intro and sits centred in the ring",
+    mark.state === "signed" && mark.shown === 4 && Math.abs(box.cx - box.mx) < 0.75 && Math.abs(box.cy - box.my) < 0.75, JSON.stringify({ mark, box }));
+  const armed = await strokes(page);
+  await toFooter(page); await page.waitForTimeout(1000);
+  const mid = await strokes(page);
+  await page.waitForTimeout(3200);
+  const end = await strokes(page);
+  check("signature: arms off screen, writes in order on scroll, ends as plain paths",
+    armed.state === "armed" && armed.shown === 0 && mid.state === "signing" && mid.shown > 0 && mid.shown < mid.n && end.state === "signed" && end.shown === end.n && end.dashed === 0,
+    JSON.stringify({ armed, mid, end }));
+  await page.evaluate(() => window.scrollTo(0, 0)); await page.waitForTimeout(500);
+  const away = await strokes(page);
+  await toFooter(page); await page.waitForTimeout(700);
+  const back = await strokes(page);
+  check("signature: re-arms off screen and writes itself again on the next visit", away.state === "armed" && back.state === "signing", JSON.stringify({ away, back }));
+  await page.waitForTimeout(3200);
+  await page.locator(".kn-sig").click({ position: { x: 340, y: 160 } }); await page.waitForTimeout(300);
+  const replay = await strokes(page);
+  check("signature: a click replays it", replay.state === "signing" && replay.shown < replay.n, JSON.stringify(replay));
+  check("pen: no console errors with full motion", errors.length === 0, errors.slice(0, 3).join(" | "));
+  await ctx.close();
+});
+
 await browser.close();
 const failed = results.filter((r) => !r.ok);
 console.log(`\n${results.length - failed.length}/${results.length} passed`);
