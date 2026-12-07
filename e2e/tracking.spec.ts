@@ -47,7 +47,7 @@ async function capturePostHog(page: Page) {
 }
 
 async function openAsk(page: Page) {
-  const ask = page.getByRole("button", { name: "Ask the portfolio assistant (Command K)" });
+  const ask = page.getByRole("button", { name: "Ask the portfolio assistant", exact: true });
   await ask.waitFor({ state: "visible", timeout: 20_000 });
   await ask.click();
   return page.getByPlaceholder(/Ask about the work/i);
@@ -188,7 +188,10 @@ test("/evals renders the latest run with categories and every case", async ({ pa
   for (const cat of ["Facts", "Attribution", "No made-up claims", "Safety"]) {
     await expect(page.getByRole("heading", { name: cat, exact: true })).toBeVisible();
   }
-  await expect(page.locator(".kn-evals-cases li")).toHaveCount(18);
+  // One row per case in the run shown, whichever run that is (CI branch or the bundled fallback).
+  const total = Number((await page.getByRole("heading", { level: 1 }).textContent())?.match(/of (\d+) checks/)?.[1]);
+  expect(total).toBeGreaterThan(0);
+  await expect(page.locator(".kn-evals-cases li")).toHaveCount(total);
 });
 
 test("an output guard's replace frame swaps the streamed answer in the UI", async ({ page }) => {
@@ -237,7 +240,7 @@ test("?me=1 opts this browser out: nothing is sent, it sticks, and ?me=0 undoes 
 
   // A later plain visit is still opted out: the one flag this feature stores is on this device.
   await page.goto("/");
-  await page.getByRole("button", { name: "Ask the portfolio assistant (Command K)" }).waitFor({ timeout: 20_000 });
+  await page.getByRole("button", { name: "Ask the portfolio assistant", exact: true }).waitFor({ timeout: 20_000 });
   expect(await optOutKeys()).toHaveLength(1);
   // Two page loads and an answered question later, PostHog has received nothing.
   expect(ph.events).toEqual([]);

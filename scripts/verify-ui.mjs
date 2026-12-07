@@ -309,7 +309,9 @@ await group("idle", async () => {
   await page.evaluate(() => window.scrollTo(0, document.querySelector("#experience")?.offsetTop ?? 4000));
   await page.waitForTimeout(1500);
   const mid = await sample();
-  check("idle at the hero: no layout per frame", hero.layouts < 10, JSON.stringify(hero));
+  // Per-frame work would be ~120 layouts in this 2 s window. The Ask bar's typed example lays out
+  // once per character (~26/s while typing, 0 while it holds), so the bar is "under one per two frames".
+  check("idle at the hero: no layout per frame", hero.layouts < 60, JSON.stringify(hero));
   check("idle mid-page: no style or layout work", mid.recalcs < 10 && mid.layouts < 5, JSON.stringify(mid));
   await ctx.close();
 });
