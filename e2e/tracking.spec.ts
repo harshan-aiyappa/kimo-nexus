@@ -213,3 +213,61 @@ test("an output guard's replace frame swaps the streamed answer in the UI", asyn
   await expect(page.locator(".kn-ask-a").last()).toHaveText("I can only answer questions about Harshan's work.");
   await expect(page.getByText("bad engineer", { exact: false })).toHaveCount(1); // only the visitor's own question
 });
+
+test("?me=1 opts this browser out: nothing is sent, it sticks, and ?me=0 undoes it", async ({ page }) => {
+  const ph = await capturePostHog(page);
+  const asks: Record<string, unknown>[] = [];
+  page.on("request", (r) => {
+    if (r.method() === "POST" && new URL(r.url()).pathname === "/api/ask") asks.push(r.postDataJSON());
+  });
+  const optOutKeys = () => page.evaluate(() => Object.keys(localStorage).filter((k) => k.includes("ph_opt_in_out")));
+
+  await page.goto("/?me=1&utm_source=linkedin");
+  // The flag leaves the address bar (other params stay), so a copied link can't opt anyone out.
+  await expect.poll(() => new URL(page.url()).search, { timeout: 10_000 }).toBe("?utm_source=linkedin");
+
+  // Ask still works, but tells the server not to record it, and sends no PostHog id.
+  const input = await openAsk(page);
+  await input.fill("What did Harshan build with Kafka?");
+  await input.press("Enter");
+  await expect(page.locator(".kn-ask-a").last()).not.toBeEmpty({ timeout: 15_000 });
+  expect(asks).toHaveLength(1);
+  expect(asks[0].analyticsOptOut).toBe(true);
+  expect(asks[0]).not.toHaveProperty("posthogDistinctId");
+
+  // A later plain visit is still opted out: the one flag this feature stores is on this device.
+  await page.goto("/");
+  await page.getByRole("button", { name: "Ask the portfolio assistant (Command K)" }).waitFor({ timeout: 20_000 });
+  expect(await optOutKeys()).toHaveLength(1);
+  // Two page loads and an answered question later, PostHog has received nothing.
+  expect(ph.events).toEqual([]);
+
+  // ?me=0 clears the flag; capture resumes on that same load, with the flag already off the URL.
+  await page.goto("/?me=0");
+  await expect.poll(ph.names, { timeout: 15_000 }).toContain("$pageview");
+  expect(await optOutKeys()).toEqual([]);
+  expect(new URL(String(ph.find("$pageview")!.properties.$current_url)).search).toBe("");
+});
+
+test.describe("a crawler user agent", () => {
+  test.use({ userAgent: "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)" });
+
+  test("sends nothing to PostHog, even when it uses the page", async ({ page }) => {
+    const ph = await capturePostHog(page);
+    let dropped = false;
+    page.on("console", (m) => {
+      if (m.text().includes("user agent looks like a bot")) dropped = true;
+    });
+
+    await page.goto("/");
+    // posthog-js warns once when its bot filter drops an event; that's the filter engaging.
+    await expect.poll(() => dropped, { timeout: 15_000 }).toBe(true);
+
+    const input = await openAsk(page);
+    await input.fill("What did Harshan build with Kafka?");
+    await input.press("Enter");
+    await expect(page.locator(".kn-ask-a").last()).not.toBeEmpty({ timeout: 15_000 });
+
+    expect(ph.events).toEqual([]);
+  });
+});
