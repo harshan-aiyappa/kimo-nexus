@@ -367,7 +367,9 @@ html.dark .kn-portrait { filter: grayscale(1) contrast(1.04) brightness(1.04); }
 /* ================================================================
    Marquee ticker
    ================================================================ */
-.kn-ticker { position: relative; z-index: 2; border-top: 1px solid var(--hairline); border-bottom: 1px solid var(--hairline); padding: clamp(18px, 2.4vw, 28px) 0; overflow: hidden; }
+.kn-ticker { position: relative; z-index: 2; display: flex; align-items: center; gap: 10px; border-top: 1px solid var(--hairline); border-bottom: 1px solid var(--hairline); padding: clamp(18px, 2.4vw, 28px) var(--gutter) clamp(18px, 2.4vw, 28px) 0; overflow: hidden; }
+.kn-ticker > .kn-ticker-mask { flex: 1; min-width: 0; }
+.kn-ticker-ctl { order: 2; flex-shrink: 0; width: 44px; padding: 0; }
 .kn-ticker-mask { -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 88%, transparent); mask-image: linear-gradient(90deg, transparent, #000 8%, #000 88%, transparent); }
 .kn-track { display: flex; width: max-content; animation: kn-marquee var(--dur, 40s) linear infinite; }
 .kn-track-copy { display: flex; flex-shrink: 0; }
