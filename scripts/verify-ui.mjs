@@ -358,8 +358,9 @@ await group("bento", async () => {
   check("eval tile links to /evals with a pass rate and run date", !!t && t.href === "/evals" && /\d+%/.test(t.text) && /\d+\/\d+ · weekly run, \d{1,2} \w{3}/.test(t.text), JSON.stringify(t));
   await ctx.close();
   const m = await open(390, "light");
-  const tiles = await m.page.evaluate(() => [...document.querySelectorAll(".kn-bento > .kn-tile--stat")].map((e) => Math.round(e.getBoundingClientRect().width)));
-  check("phone: two plain counts side by side, eval tile full width", tiles.length === 3 && tiles[0] === tiles[1] && tiles[2] > tiles[0] * 1.8, JSON.stringify(tiles));
+  // The bento holds only what nothing else on the page says: statement, now, the eval strip (full width).
+  const tiles = await m.page.evaluate(() => { const g = document.querySelector(".kn-bento"); return { n: g.children.length, eval: Math.round(g.querySelector(".kn-tile--eval").getBoundingClientRect().width), grid: Math.round(g.getBoundingClientRect().width) }; });
+  check("phone: bento is statement, now and a full-width eval strip", tiles.n === 3 && tiles.eval === tiles.grid, JSON.stringify(tiles));
   await m.page.locator(".kn-island-ask").click();
   await m.page.waitForTimeout(400);
   const inp = await m.page.evaluate(() => { const i = document.querySelector("[role=dialog] input, [role=dialog] textarea"); return i ? Math.round(i.getBoundingClientRect().bottom) : null; });

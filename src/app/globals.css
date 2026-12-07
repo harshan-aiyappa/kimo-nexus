@@ -390,14 +390,6 @@ html.dark .kn-portrait { filter: grayscale(1) contrast(1.04) brightness(1.04); }
    02 About — bento
    ================================================================ */
 .kn-bento { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); }
-/* Phones: the two plain counts sit side by side instead of costing a screen of stacked tiles;
-   everything else, the eval tile included, keeps the full width. */
-@media (max-width: 719px) {
-  .kn-bento { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-  .kn-bento > * { grid-column: span 2; }
-  .kn-bento > .kn-tile--stat:not(.kn-tile--eval) { grid-column: span 1; padding: 20px; }
-  .kn-bento > .kn-tile--stat:not(.kn-tile--eval) .kn-stat-n { font-size: 40px; }
-}
 .kn-tile { position: relative; border: 1px solid var(--hairline); border-radius: var(--r-panel); background: var(--surface); box-shadow: var(--inner); padding: clamp(22px, 2.4vw, 32px); overflow: hidden; min-width: 0; transition: border-color .35s; }
 .kn-tile:hover { border-color: color-mix(in srgb, var(--accent) 30%, var(--hairline)); }
 .kn-tile h3 { font-family: var(--fd); font-weight: 500; letter-spacing: -.03em; margin: 0; }
@@ -405,9 +397,13 @@ html.dark .kn-portrait { filter: grayscale(1) contrast(1.04) brightness(1.04); }
 .kn-tile--statement p { color: var(--ink-2); font-size: 16px; margin: 0 0 14px; max-width: 62ch; }
 .kn-tile--statement .kn-big { font-family: var(--fd); font-weight: 500; font-size: clamp(1.6rem, 2.7vw, 2.4rem); line-height: 1.08; letter-spacing: -.035em; color: var(--ink); margin: 0 0 22px; max-width: 22ch; }
 .kn-tile--stat .kn-stat-n { font-size: clamp(44px, 5vw, 72px); }
-/* The eval tile is a link to /evals: the whole tile is the target, the arrow nudges on hover. */
+/* The eval strip is a link to /evals: the whole tile is the target, the arrow nudges on hover.
+   Stacked on phones; one row (number · what it is · run) from 720px. */
 .kn-eval-link { display: flex; flex-direction: column; height: 100%; color: inherit; }
 .kn-eval-link .kn-stat-n, .kn-eval-link .kn-stat-l { display: block; }
+.kn-eval-text { display: grid; gap: 6px; margin-top: 10px; }
+.kn-eval-text .kn-stat-l { margin-top: 0; color: var(--ink); font-size: 15px; }
+.kn-eval-sub { font-size: 13.5px; line-height: 1.5; color: var(--muted); max-width: 52ch; }
 .kn-eval-link::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
 .kn-eval-meta { display: inline-flex; align-items: center; gap: 6px; margin-top: auto; padding-top: 14px; font-family: var(--fm); font-size: 11.5px; color: var(--ink-2); }
 .kn-eval-meta svg { color: var(--accent); transition: transform .3s var(--ease); }
@@ -416,22 +412,14 @@ html.dark .kn-portrait { filter: grayscale(1) contrast(1.04) brightness(1.04); }
 .kn-eval-link:focus-visible { outline: none; }
 .kn-tile--eval:has(.kn-eval-link:focus-visible) { outline: 2px solid var(--accent); outline-offset: 3px; }
 .kn-tile--now { display: flex; flex-direction: column; background: linear-gradient(160deg, color-mix(in srgb, var(--ink) 7%, var(--surface)), var(--surface) 62%); }
-.kn-tile--clock .kn-clock { font-family: var(--fd); font-weight: 500; font-size: clamp(40px, 4.4vw, 64px); letter-spacing: -.05em; line-height: 1; }
-.kn-tile--cv { display: flex; flex-direction: column; justify-content: space-between; gap: 22px; background: var(--fill); color: var(--fill-ink); border-color: var(--fill); cursor: pointer; }
-.kn-tile--cv:hover { border-color: var(--fill); }
-.kn-tile--cv .kn-tile-label, .kn-tile--cv .kn-label { color: var(--fill-ink); }
-.kn-tile--cv h3 { font-size: clamp(26px, 2.6vw, 34px); }
-.kn-tile--cv svg { transition: transform .4s var(--ease); }
-.kn-tile--cv:hover svg { transform: translateY(3px); }
 @media (min-width: 720px) {
-  .kn-bento { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .kn-tile--statement, .kn-tile--now { grid-column: span 2; }
+  .kn-eval-link { flex-direction: row; align-items: center; gap: clamp(20px, 3vw, 40px); }
+  .kn-eval-text { flex: 1; margin-top: 0; }
+  .kn-eval-meta { margin-top: 0; padding-top: 0; align-self: flex-end; }
 }
 @media (min-width: 1100px) {
-  .kn-bento { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: minmax(180px, auto); }
-  .kn-tile--statement { grid-column: span 2; grid-row: span 2; }
-  .kn-tile--now { grid-column: span 2; grid-row: span 2; }
-  .kn-tile--edu, .kn-tile--cv { grid-column: span 2; }
+  .kn-bento { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .kn-tile--eval { grid-column: 1 / -1; }
 }
 
 /* ================================================================
