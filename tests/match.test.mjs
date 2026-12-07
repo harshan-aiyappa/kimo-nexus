@@ -25,8 +25,8 @@ test("everyday words don't become tech terms", () => {
 });
 
 test("a skill that is only listed is weaker than project evidence", () => {
-  const k8s = matchJD(JD).matched.find((m) => m.term === "Kubernetes");
-  assert.equal(k8s?.strength, "listed");
+  const aws = matchJD(JD).matched.find((m) => m.term === "AWS");
+  assert.equal(aws?.strength, "listed");
   const kafka = matchJD(JD).matched.find((m) => m.term === "Kafka");
   assert.equal(kafka?.strength, "strong");
   assert.ok(kafka.evidence.some((e) => e.kind === "project" && e.label === "DataQuarantine"));
@@ -57,4 +57,12 @@ test("a project's category counts as evidence", () => {
   const rag = r.matched.find((m) => m.term === "RAG");
   assert.ok(rag, JSON.stringify(r));
   assert.ok(rag.evidence.some((e) => e.kind === "project" && e.label === "DocMind AI"), JSON.stringify(rag.evidence));
+});
+
+// Kubernetes was listed with no project behind it and came off the site (2026-12-07):
+// a JD that asks for it must show it as a gap, not as a listed skill.
+test("Kubernetes is a gap, not a claimed skill", () => {
+  const r = matchJD(JD);
+  assert.ok(r.gaps.some((g) => g.term === "Kubernetes"), JSON.stringify(r.gaps));
+  assert.ok(!r.matched.some((m) => m.term === "Kubernetes"));
 });
