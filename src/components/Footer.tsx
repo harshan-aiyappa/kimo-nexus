@@ -1,7 +1,8 @@
 "use client";
 
+import Link from "next/link";
 import { ArrowUp } from "lucide-react";
-import { footer, site } from "@/lib/content";
+import { footer, proofPages, site } from "@/lib/content";
 import { scrollToId } from "@/lib/scroll";
 import { useLocalTime } from "./ui/useLocalTime";
 import { Signature } from "./ui/Signature";
@@ -22,6 +23,13 @@ export function Footer() {
             {site.city} {time ?? "--:--"} IST
           </span>
           <span>{footer.builtWith}</span>
+          <nav aria-label="Check the work" className="kn-footer-proof">
+            {proofPages.map((p) => (
+              <Link key={p.href} href={p.href}>
+                {p.label}
+              </Link>
+            ))}
+          </nav>
           <button type="button" onClick={() => scrollToId("#hero")}>
             Back to top <ArrowUp size={13} strokeWidth={2} />
           </button>

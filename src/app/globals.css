@@ -292,6 +292,10 @@ html[data-intro="skip"] .kn-intro { display: none; }
 .kn-h1 .kn-serif { letter-spacing: -.025em; padding-right: .04em; }
 .kn-hero-lead { max-width: 60ch; margin: clamp(20px, 2.6vh, 32px) 0 0; font-size: clamp(16px, 1.35vw, 19px); line-height: 1.6; color: var(--ink-2); }
 .kn-hero-ctas { display: flex; flex-wrap: wrap; gap: 12px; margin-top: clamp(16px, 2.4vh, 24px); }
+.kn-hero-proof { display: grid; gap: 1px; margin: 0 0 0 6px; align-self: center; font-size: 13.5px; line-height: 1.3; color: var(--muted); }
+.kn-hero-proof .kn-mono { font-size: 10.5px; letter-spacing: .07em; text-transform: uppercase; }
+.kn-hero-proof a { display: inline-block; padding: 3px 0; color: var(--ink); text-decoration: underline; text-decoration-color: var(--muted); text-underline-offset: 3px; transition: text-decoration-color .2s; }
+.kn-hero-proof a:hover { text-decoration-color: var(--accent); }
 
 /* Ask bar — AI-native entry */
 .kn-ask { display: flex; align-items: center; gap: 12px; width: min(100%, 560px); min-height: 60px; margin-top: clamp(20px, 3vh, 30px); padding: 8px 8px 8px 18px; border-radius: 999px; border: 1px solid var(--hairline); background: var(--glass); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: var(--shadow-card), var(--inner); cursor: text; text-align: left; color: var(--muted); font-size: 15px; transition: border-color .3s; }
@@ -676,6 +680,9 @@ textarea.kn-field { resize: vertical; min-height: 110px; }
 
 .kn-footer { position: relative; z-index: 2; border-top: 1px solid var(--hairline); padding-top: 32px; overflow: hidden; }
 .kn-footer-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px 24px; font-size: 13px; color: var(--muted); }
+.kn-footer-proof { display: flex; gap: 18px; }
+.kn-footer-proof a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink); text-decoration: underline; text-decoration-color: var(--muted); text-underline-offset: 3px; transition: text-decoration-color .2s; }
+.kn-footer-proof a:hover { text-decoration-color: var(--accent); }
 .kn-footer-row button { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; color: var(--ink); background: transparent; border: 1px solid var(--hairline); border-radius: 999px; padding: 8px 15px; min-height: 44px; cursor: pointer; }
 /* Pen-drawn SVGs (ui/usePenDraw.ts: the footer signature, the nav monogram). Strokes are
    pathLength 1, so a dash of 1 with offset 1 hides one fully; each draws after its own --at for
@@ -701,6 +708,7 @@ textarea.kn-field { resize: vertical; min-height: 110px; }
 .kn-pal-row { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 10px; min-height: 44px; padding: 11px 12px; border-radius: 10px; border: 0; cursor: pointer; text-align: left; background: transparent; color: var(--ink); font-family: inherit; }
 .kn-pal-row[data-active="true"] { background: var(--accent-soft); }
 .kn-pal-row--ask { border-top: 1px solid var(--hairline); border-radius: 0 0 10px 10px; margin-top: 4px; }
+.kn-pal-sub { display: block; margin-top: 2px; font-size: 12.5px; color: var(--muted); }
 .kn-pal-hint { flex-shrink: 0; font-family: var(--fm); font-size: 10.5px; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
 .kn-pal-row:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 .kn-ask-input { flex: 1; min-width: 0; font-family: inherit; font-size: 16px; color: var(--ink); background: var(--surface-2); border: 1px solid var(--hairline); border-radius: 10px; padding: 9px 12px; outline: none; transition: border-color .2s ease; }

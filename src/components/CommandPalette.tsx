@@ -1,16 +1,20 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import { Search, Sparkles } from "lucide-react";
 import { useDialog } from "./ui/useDialog";
-import { assistant, sections } from "@/lib/content";
+import { assistant, proofPages, sections } from "@/lib/content";
 import { projects, type Project } from "@/lib/work";
 import { scrollToId } from "@/lib/scroll";
 import type { SiteAction } from "@/lib/assistant/prompt";
 import { AskPanel } from "./assistant/AskPanel";
 
-type Item = { type: "Section"; label: string; target: string } | { type: "Project"; label: string; category: string; project: Project };
+type Item =
+  | { type: "Section"; label: string; target: string }
+  | { type: "Page"; label: string; href: string; hint: string; keywords: string }
+  | { type: "Project"; label: string; category: string; project: Project };
 type Hit = { item: Item; score: number; via?: string };
 
 /**
@@ -24,7 +28,7 @@ function search(all: Item[], q: string): Hit[] {
   for (const item of all) {
     const title = item.label.toLowerCase();
     const tech = item.type === "Project" ? item.project.tech : [];
-    const text = item.type === "Project" ? [item.category, item.project.group, item.project.desc].join(" ").toLowerCase() : "";
+    const text = item.type === "Project" ? [item.category, item.project.group, item.project.desc].join(" ").toLowerCase() : item.type === "Page" ? `${item.hint} ${item.keywords}`.toLowerCase() : "";
     let score = 0;
     let via: string | undefined;
     const ok = words.every((w) => {
@@ -80,6 +84,7 @@ export function CommandPalette({
   const [q, setQ] = useState("");
   const [hi, setHi] = useState(0);
   const [askQ, setAskQ] = useState<string | undefined>(undefined);
+  const router = useRouter();
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
@@ -88,6 +93,7 @@ export function CommandPalette({
   const all: Item[] = useMemo(
     () => [
       ...sections.map((s) => ({ type: "Section" as const, label: s.label, target: `#${s.id}` })),
+      ...proofPages.map((p) => ({ type: "Page" as const, label: p.label, href: p.href, hint: p.hint, keywords: p.keywords })),
       ...projects.map((p) => ({ type: "Project" as const, label: p.title, category: p.category, project: p })),
     ],
     [],
@@ -124,6 +130,7 @@ export function CommandPalette({
     if (!it) return;
     onClose();
     if (it.type === "Section") scrollToId(it.target);
+    else if (it.type === "Page") router.push(it.href);
     else onOpenProject(it.project);
   };
   const onKey = (e: React.KeyboardEvent) => {
@@ -172,7 +179,10 @@ export function CommandPalette({
             <div id="kn-pal-list" ref={listRef} role="listbox" aria-label="Results" data-hidescroll style={{ maxHeight: "52vh", overflow: "auto", overscrollBehavior: "contain", padding: 8 }}>
               {filtered.map(({ item: it, via }, i) => (
                 <button key={`${it.type}-${it.label}`} type="button" role="option" aria-selected={i === hi} className="kn-pal-row" onClick={() => select(i)} onMouseMove={() => setHi(i)} data-active={i === hi}>
-                  <span style={{ fontSize: 14 }}>{it.label}</span>
+                  <span style={{ fontSize: 14 }}>
+                    {it.label}
+                    {it.type === "Page" ? <span className="kn-pal-sub">{it.hint}</span> : null}
+                  </span>
                   <span className="kn-pal-hint">{via ? `${via} · ${it.type}` : it.type}</span>
                 </button>
               ))}

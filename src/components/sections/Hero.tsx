@@ -1,10 +1,11 @@
 "use client";
 
 import Image from "next/image";
-import { useRef } from "react";
+import Link from "next/link";
+import { Fragment, useRef } from "react";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { ArrowDownRight, ArrowRight, Download, MapPin } from "lucide-react";
-import { about, hero, site } from "@/lib/content";
+import { about, hero, proofPages, site } from "@/lib/content";
 import { AskBar } from "../ui/AskBar";
 import { ease } from "@/lib/motion";
 import { Reveal } from "../ui/Reveal";
@@ -69,9 +70,26 @@ export function Hero({ onScrollTo, onAsk, ready = true }: { onScrollTo: (id: str
             <button type="button" className="kn-btn kn-btn--accent" onClick={() => onScrollTo("#work")} {...mag}>
               {hero.primaryCta.label} <ArrowRight size={17} strokeWidth={2} className="kn-arrow" />
             </button>
+            <button type="button" className="kn-btn kn-btn--ghost" onClick={() => onScrollTo(hero.projectCta.href)} {...mag}>
+              {hero.projectCta.label}
+            </button>
             <a href={site.resume} download className="kn-btn kn-btn--ghost" {...mag}>
               Résumé <Download size={16} strokeWidth={1.8} />
             </a>
+            {/* Proof a hiring manager can run themselves, one click from the first screen. */}
+            <p className="kn-hero-proof">
+              <span className="kn-mono">Hiring?</span>
+              <span>
+                {proofPages.map((pg, i) => (
+                  <Fragment key={pg.href}>
+                    {i > 0 ? <span aria-hidden="true"> · </span> : null}
+                    <Link href={pg.href} title={pg.hint}>
+                      {pg.label}
+                    </Link>
+                  </Fragment>
+                ))}
+              </span>
+            </p>
           </Reveal>
         </div>
 
