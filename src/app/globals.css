@@ -584,14 +584,9 @@ html.dark .kn-gcard:hover .kn-thumb, html.dark .kn-row:hover .kn-thumb { filter:
 .kn-hire-steps b { font-weight: 500; font-size: 16px; letter-spacing: -.01em; }
 .kn-hire-steps span:last-child { color: var(--ink-2); font-size: 14.5px; }
 @media (min-width: 900px) { .kn-hire-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-.kn-hire-offers { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; border-top: 1px solid var(--hairline); }
-.kn-hire-offers li { display: grid; gap: 4px; padding: 16px 0; border-bottom: 1px solid var(--hairline); }
-.kn-hire-offers b { font-family: var(--fm), ui-monospace, monospace; font-weight: 500; font-size: 12.5px; letter-spacing: .04em; text-transform: uppercase; color: var(--accent); }
-.kn-hire-offers span { color: var(--ink-2); font-size: 15px; }
 .kn-hire-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 24px; }
 .kn-hire-note { color: var(--muted); font-size: 14px; margin: 0; max-width: 52ch; }
 @media (max-width: 520px) { .kn-hire-foot .kn-btn { width: 100%; white-space: normal; } }
-@media (min-width: 900px) { .kn-hire-offers { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 40px; } }
 
 /* ================================================================
    05 Stack

@@ -79,12 +79,13 @@ export const services = {
   // site (projects, Experience), so nothing here claims more than the rest of the page shows.
   hire: {
     title: "Freelance & client projects",
-    lead: "Have a requirement or a problem worth solving? Bring it to me. I take on freelance and client projects for startups, businesses and teams, from a first prototype to a production launch.",
+    lead: "Have a requirement or a problem worth solving? Bring it to me. I take on freelance and client projects for startups, businesses and teams (AI features, web and mobile apps, backends), from a first prototype to a production launch.",
     steps: [
       { title: "Talk it through", desc: "Over coffee or a call. You bring the requirement; I ask the questions that shape it." },
       { title: "Propose a solution", desc: "The approach, scope and plan, in plain words, before any code." },
       { title: "Build and hand over", desc: "Built to production standard, shipped, and handed over with docs." },
     ],
+    // Not rendered: the service rows above the panel say the same. Kept for the assistant (knowledge.ts, localAnswer.ts).
     offers: [
       { title: "AI solutions", desc: "Assistants and RAG over your own documents, voice agents, LLM features inside an existing product, and workflow automation." },
       { title: "Web apps", desc: "Next.js and React front ends with a Node.js or FastAPI backend, from dashboards to customer-facing products." },

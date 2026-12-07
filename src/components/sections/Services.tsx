@@ -44,14 +44,6 @@ export function Services() {
             </li>
           ))}
         </ol>
-        <ul className="kn-hire-offers">
-          {services.hire.offers.map((o) => (
-            <li key={o.title}>
-              <b>{o.title}</b>
-              <span>{o.desc}</span>
-            </li>
-          ))}
-        </ul>
         <div className="kn-hire-foot">
           <p className="kn-hire-note">{services.hire.note}</p>
           <a className="kn-btn kn-btn--accent" href={`mailto:${site.email}?subject=${encodeURIComponent(services.hire.subject)}`} data-ph-freelance="services">
