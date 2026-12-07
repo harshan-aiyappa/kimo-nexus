@@ -67,20 +67,22 @@ export default async function EvalsPage() {
           ))}
         </section>
 
-        <section aria-label="Run statistics" className="kn-evals-stats">
-          {[
-            ["Answered by a model", `${s.modelAnswered}/${s.total}`],
-            ["Fell back to site data", `${s.fallbackRate}%`],
-            ["Latency p50 / p95", `${fmtMs(s.latencyP50Ms)} / ${fmtMs(s.latencyP95Ms)}`],
-            ["First words p50", fmtMs(s.ttftP50Ms)],
-            ["Cost of the run", `$${s.totalCostUsd.toFixed(4)}`],
-            ["Models that answered", Object.entries(s.models).map(([m, n]) => `${short(m)} ×${n}`).join(", ") || "—"],
-          ].map(([k, v]) => (
-            <div key={k}>
-              <dt className="kn-mono">{k}</dt>
-              <dd>{v}</dd>
-            </div>
-          ))}
+        <section aria-label="Run statistics">
+          <dl className="kn-evals-stats">
+            {[
+              ["Answered by a model", `${s.modelAnswered}/${s.total}`],
+              ["Fell back to site data", `${s.fallbackRate}%`],
+              ["Latency p50 / p95", `${fmtMs(s.latencyP50Ms)} / ${fmtMs(s.latencyP95Ms)}`],
+              ["First words p50", fmtMs(s.ttftP50Ms)],
+              ["Cost of the run", `$${s.totalCostUsd.toFixed(4)}`],
+              ["Models that answered", Object.entries(s.models).map(([m, n]) => `${short(m)} ×${n}`).join(", ") || "—"],
+            ].map(([k, v]) => (
+              <div key={k}>
+                <dt className="kn-mono">{k}</dt>
+                <dd>{v}</dd>
+              </div>
+            ))}
+          </dl>
         </section>
 
         <section aria-label="Every case" className="kn-evals-cases">
