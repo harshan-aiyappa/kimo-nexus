@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { Search, Sparkles } from "lucide-react";
+import { useDialog } from "./ui/useDialog";
 import { assistant, sections } from "@/lib/content";
 import { projects, type Project } from "@/lib/work";
 import { scrollToId } from "@/lib/scroll";
@@ -10,6 +11,36 @@ import type { SiteAction } from "@/lib/assistant/prompt";
 import { AskPanel } from "./assistant/AskPanel";
 
 type Item = { type: "Section"; label: string; target: string } | { type: "Project"; label: string; category: string; project: Project };
+type Hit = { item: Item; score: number; via?: string };
+
+/**
+ * Every query word has to appear somewhere in the item: title, category, group, description or
+ * any stack entry. Title hits rank first, then stack hits (shown as the row's hint), then text.
+ */
+function search(all: Item[], q: string): Hit[] {
+  const words = q.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  if (!words.length) return all.map((item) => ({ item, score: 0 }));
+  const hits: Hit[] = [];
+  for (const item of all) {
+    const title = item.label.toLowerCase();
+    const tech = item.type === "Project" ? item.project.tech : [];
+    const text = item.type === "Project" ? [item.category, item.project.group, item.project.desc].join(" ").toLowerCase() : "";
+    let score = 0;
+    let via: string | undefined;
+    const ok = words.every((w) => {
+      if (title.includes(w)) return (score += 3);
+      const t = tech.find((x) => x.toLowerCase().includes(w));
+      if (t) {
+        via ??= t;
+        return (score += 2);
+      }
+      if (text.includes(w)) return (score += 1);
+      return false;
+    });
+    if (ok) hits.push({ item, score, via });
+  }
+  return hits.sort((a, b) => b.score - a.score);
+}
 export type Mode = "jump" | "ask";
 
 const tabBtn = (active: boolean): React.CSSProperties => ({
@@ -48,8 +79,11 @@ export function CommandPalette({
   const [mode, setMode] = useState<Mode>("jump");
   const [q, setQ] = useState("");
   const [hi, setHi] = useState(0);
+  const [askQ, setAskQ] = useState<string | undefined>(undefined);
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  useDialog(open, onClose, panelRef, inputRef);
 
   const all: Item[] = useMemo(
     () => [
@@ -58,26 +92,20 @@ export function CommandPalette({
     ],
     [],
   );
-  const filtered = useMemo(() => {
-    const t = q.trim().toLowerCase();
-    if (!t) return all;
-    return all.filter((i) => i.label.toLowerCase().includes(t) || (i.type === "Project" && i.category.toLowerCase().includes(t)));
-  }, [q, all]);
+  const filtered = useMemo(() => search(all, q), [q, all]);
+  // With a query, the last row hands it to Ask AI, so a search never dead-ends.
+  const rows = q.trim() ? filtered.length + 1 : filtered.length;
 
   useEffect(() => {
     if (!open) return;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
     const t = window.setTimeout(() => {
       setMode(initialMode);
       setQ("");
       setHi(0);
+      setAskQ(undefined);
       inputRef.current?.focus();
     }, 0);
-    return () => {
-      window.clearTimeout(t);
-      document.body.style.overflow = prevOverflow;
-    };
+    return () => window.clearTimeout(t);
   }, [open, initialMode]);
   useEffect(() => {
     const row = listRef.current?.querySelectorAll<HTMLElement>(".kn-pal-row")[hi];
@@ -87,7 +115,12 @@ export function CommandPalette({
   if (!open) return null;
 
   const select = (i: number) => {
-    const it = filtered[i];
+    if (i === filtered.length && q.trim()) {
+      setAskQ(q.trim());
+      setMode("ask");
+      return;
+    }
+    const it = filtered[i]?.item;
     if (!it) return;
     onClose();
     if (it.type === "Section") scrollToId(it.target);
@@ -96,16 +129,13 @@ export function CommandPalette({
   const onKey = (e: React.KeyboardEvent) => {
     if (e.key === "ArrowDown") {
       e.preventDefault();
-      setHi((h) => Math.min(filtered.length - 1, h + 1));
+      setHi((h) => Math.min(rows - 1, h + 1));
     } else if (e.key === "ArrowUp") {
       e.preventDefault();
       setHi((h) => Math.max(0, h - 1));
     } else if (e.key === "Enter") {
       e.preventDefault();
       select(hi);
-    } else if (e.key === "Escape") {
-      e.preventDefault();
-      onClose();
     }
   };
 
@@ -115,17 +145,10 @@ export function CommandPalette({
       aria-modal="true"
       aria-label="Command palette"
       data-lenis-prevent
-      // Ask mode has no list to arrow through, so Escape is handled at the dialog level.
-      onKeyDown={(e) => {
-        if (e.key === "Escape") {
-          e.preventDefault();
-          onClose();
-        }
-      }}
       style={{ position: "fixed", inset: 0, zIndex: 150, display: "flex", alignItems: "flex-start", justifyContent: "center", padding: "12vh 20px 20px" }}
     >
       <div onClick={onClose} aria-hidden="true" style={{ position: "absolute", inset: 0, background: "color-mix(in srgb,var(--canvas) 66%,transparent)", backdropFilter: "blur(6px)", WebkitBackdropFilter: "blur(6px)" }} />
-      <motion.div initial={{ opacity: 0, y: -14, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }} style={{ position: "relative", width: mode === "ask" ? "min(620px,100%)" : "min(560px,100%)", border: "1px solid var(--hairline)", borderRadius: 24, background: "var(--surface)", boxShadow: "var(--shadow-card), var(--inner)", overflow: "hidden", display: "flex", flexDirection: "column", minHeight: 0 }}>
+      <motion.div ref={panelRef} initial={{ opacity: 0, y: -14, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }} style={{ position: "relative", width: mode === "ask" ? "min(620px,100%)" : "min(560px,100%)", border: "1px solid var(--hairline)", borderRadius: 24, background: "var(--surface)", boxShadow: "var(--shadow-card), var(--inner)", overflow: "hidden", display: "flex", flexDirection: "column", minHeight: 0 }}>
         {/* mode switch */}
         <div role="tablist" aria-label="Palette mode" style={{ display: "flex", alignItems: "center", gap: 6, padding: "10px 12px", borderBottom: "1px solid var(--hairline)" }}>
           <button type="button" role="tab" aria-selected={mode === "jump"} onClick={() => setMode("jump")} style={tabBtn(mode === "jump")}>
@@ -143,19 +166,24 @@ export function CommandPalette({
           <>
             <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "14px 16px", borderBottom: "1px solid var(--hairline)" }}>
               <span style={{ color: "var(--muted)", display: "flex" }}><Search size={18} strokeWidth={1.8} /></span>
-              <input ref={inputRef} value={q} onChange={(e) => { setQ(e.target.value); setHi(0); }} onKeyDown={onKey} type="text" role="combobox" aria-expanded aria-controls="kn-pal-list" aria-autocomplete="list" placeholder="Jump to a section or project…" style={{ flex: 1, minWidth: 0, border: 0, background: "transparent", color: "var(--ink)", fontSize: 16, fontFamily: "inherit", outline: "none" }} />
+              <input ref={inputRef} value={q} onChange={(e) => { setQ(e.target.value); setHi(0); }} onKeyDown={onKey} type="text" role="combobox" aria-expanded aria-controls="kn-pal-list" aria-autocomplete="list" placeholder="Jump to a section, project or technology…" style={{ flex: 1, minWidth: 0, border: 0, background: "transparent", color: "var(--ink)", fontSize: 16, fontFamily: "inherit", outline: "none" }} />
             </div>
             <div id="kn-pal-list" ref={listRef} role="listbox" aria-label="Results" data-hidescroll style={{ maxHeight: "52vh", overflow: "auto", overscrollBehavior: "contain", padding: 8 }}>
-              {filtered.length === 0 ? (
-                <div style={{ padding: 16, color: "var(--muted)", fontSize: 14 }}>No matches</div>
-              ) : (
-                filtered.map((it, i) => (
-                  <button key={`${it.type}-${it.label}`} type="button" role="option" aria-selected={i === hi} className="kn-pal-row" onClick={() => select(i)} onMouseMove={() => setHi(i)} style={{ display: "flex", width: "100%", alignItems: "center", justifyContent: "space-between", gap: 10, padding: "11px 12px", borderRadius: 10, border: 0, cursor: "pointer", textAlign: "left", background: i === hi ? "var(--accent-soft)" : "transparent", color: "var(--ink)", fontFamily: "inherit" }}>
-                    <span style={{ fontSize: 14 }}>{it.label}</span>
-                    <span style={{ fontFamily: "var(--fm)", fontSize: 10.5, color: "var(--muted)", textTransform: "uppercase", letterSpacing: ".08em" }}>{it.type}</span>
-                  </button>
-                ))
-              )}
+              {filtered.map(({ item: it, via }, i) => (
+                <button key={`${it.type}-${it.label}`} type="button" role="option" aria-selected={i === hi} className="kn-pal-row" onClick={() => select(i)} onMouseMove={() => setHi(i)} data-active={i === hi}>
+                  <span style={{ fontSize: 14 }}>{it.label}</span>
+                  <span className="kn-pal-hint">{via ? `${via} · ${it.type}` : it.type}</span>
+                </button>
+              ))}
+              {q.trim() ? (
+                <button type="button" role="option" aria-selected={hi === filtered.length} className="kn-pal-row kn-pal-row--ask" onClick={() => select(filtered.length)} onMouseMove={() => setHi(filtered.length)} data-active={hi === filtered.length}>
+                  <span style={{ display: "inline-flex", alignItems: "center", gap: 9, fontSize: 14 }}>
+                    <Sparkles size={15} strokeWidth={1.9} className="kn-accent" />
+                    {filtered.length ? "Ask AI" : "No direct match. Ask AI"} about “{q.trim()}”
+                  </span>
+                  <span className="kn-pal-hint">Ask</span>
+                </button>
+              ) : null}
             </div>
           </>
         ) : (
@@ -166,7 +194,7 @@ export function CommandPalette({
             }}
             onAction={onAction}
             onClose={onClose}
-            initialQuestion={initialQuestion}
+            initialQuestion={askQ ?? initialQuestion}
           />
         )}
       </motion.div>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useRef } from "react";
 import { motion } from "framer-motion";
 import { ArrowUpRight, BookOpen, Lock, X } from "lucide-react";
 import { ease } from "@/lib/motion";
@@ -8,29 +8,14 @@ import type { Project } from "@/lib/work";
 import { ProjectThumb } from "./ui/ProjectThumb";
 import { RepoCover } from "./ui/RepoCover";
 import posthog from "posthog-js";
+import { useDialog } from "./ui/useDialog";
 
 const chip: React.CSSProperties = { fontFamily: "var(--fm)", fontSize: 11, color: "var(--ink-2)", border: "1px solid var(--hairline)", borderRadius: 999, padding: "3px 10px" };
 
 export function ProjectModal({ project, onClose }: { project: Project | null; onClose: () => void }) {
   const closeRef = useRef<HTMLButtonElement>(null);
-  const prevFocus = useRef<HTMLElement | null>(null);
-
-  useEffect(() => {
-    if (!project) return;
-    prevFocus.current = document.activeElement as HTMLElement;
-    closeRef.current?.focus();
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    document.addEventListener("keydown", onKey);
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.removeEventListener("keydown", onKey);
-      document.body.style.overflow = prevOverflow;
-      prevFocus.current?.focus?.();
-    };
-  }, [project, onClose]);
+  const panelRef = useRef<HTMLDivElement>(null);
+  useDialog(!!project, onClose, panelRef, closeRef);
 
   if (!project) return null;
   const p = project;
@@ -38,7 +23,7 @@ export function ProjectModal({ project, onClose }: { project: Project | null; on
   return (
     <div role="dialog" aria-modal="true" aria-labelledby="kn-modal-title" data-lenis-prevent style={{ position: "fixed", inset: 0, zIndex: 120, display: "flex", alignItems: "center", justifyContent: "center", padding: 20 }}>
       <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.3 }} onClick={onClose} aria-hidden="true" style={{ position: "absolute", inset: 0, background: "color-mix(in srgb,var(--canvas) 68%,transparent)", backdropFilter: "blur(6px)", WebkitBackdropFilter: "blur(6px)" }} />
-      <motion.div initial={{ opacity: 0, y: 28, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ duration: 0.45, ease: ease.out }} data-hidescroll style={{ position: "relative", width: "min(560px,100%)", maxHeight: "88dvh", overflow: "auto", overscrollBehavior: "contain", border: "1px solid var(--hairline)", borderRadius: 22, background: "var(--surface)", boxShadow: "var(--shadow-card)" }}>
+      <motion.div ref={panelRef} initial={{ opacity: 0, y: 28, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ duration: 0.45, ease: ease.out }} data-hidescroll style={{ position: "relative", width: "min(560px,100%)", maxHeight: "88dvh", overflow: "auto", overscrollBehavior: "contain", border: "1px solid var(--hairline)", borderRadius: 22, background: "var(--surface)", boxShadow: "var(--shadow-card)" }}>
         <button ref={closeRef} type="button" onClick={onClose} aria-label="Close" style={{ position: "absolute", top: 14, right: 14, zIndex: 3, width: 44, height: 44, display: "flex", alignItems: "center", justifyContent: "center", borderRadius: 12, border: "1px solid var(--hairline)", background: "color-mix(in srgb,var(--surface) 82%,transparent)", backdropFilter: "blur(4px)", WebkitBackdropFilter: "blur(4px)", color: "var(--ink)", cursor: "pointer" }}>
           <X size={18} strokeWidth={2} />
         </button>
