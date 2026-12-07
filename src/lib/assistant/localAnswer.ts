@@ -135,6 +135,23 @@ export function localAnswer(question: string): LocalAnswer {
     return { text: `He's based in ${site.location.replace(/ · Remote$/, "")}, and open to remote work. Email ${site.email} to talk about location.`, projectIds: [], action: { kind: "scroll_to", value: "contact" } };
   }
 
+  // Production / metrics questions. The site publishes no production figures, so say
+  // that first. Answering with the closest side projects and no caveat passed them off
+  // as production proof (persona review, 2026-12-07). Matches still come back, labelled.
+  if (any(q, ["production", "in prod", "metric", "numbers", "kpi", "benchmark", "measured", "measurement", "impact", "outcome", "revenue", "roi", "uptime", "how many users", "real users", "at scale"])) {
+    const remit = current ? current.desc.split(". ")[0].replace(/^./, (c) => c.toLowerCase()) : "";
+    const text = [
+      "This site doesn't publish production metrics.",
+      current ? `His production AI work is at ${current.org}, where as ${current.role} he builds ${remit.replace(/^build and ship /, "")}. That's employer work, so no figures for it are published here.` : "",
+      ranked.length === 1 ? `The closest project on this page is ${ranked[0].p.title}. Its write-up is design notes, not production measurements.` : "",
+      ranked.length > 1 ? `The closest projects on this page are ${list(ranked.map((r) => r.p.title))}. Their write-ups are design notes, not production measurements.` : "",
+      `The one thing measured in public is this assistant: every eval run is at ${site.url}/evals. For anything else, email ${site.email}.`,
+    ]
+      .filter(Boolean)
+      .join(" ");
+    return { text, projectIds: ranked.map((r) => r.p.id), action: null };
+  }
+
   // Fit / suitability: lay out the evidence from structured data; never pass the verdict
   // itself (that judgement belongs to the person hiring).
   if (any(q, ["fit for", "a fit", "good fit", "suitable", "qualified", "right for", "why should", "senior"])) {
