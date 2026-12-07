@@ -651,6 +651,12 @@ html.dark .kn-gcard:hover .kn-thumb, html.dark .kn-row:hover .kn-thumb { filter:
 .kn-quote-av { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); font-family: var(--fs); font-style: italic; font-size: 20px; flex-shrink: 0; }
 .kn-quote-name { display: block; font-weight: 500; font-size: 14px; color: var(--ink); }
 .kn-quote-role { display: block; font-size: 12px; color: var(--muted); }
+.kn-quote-rel { display: block; margin-top: 3px; font-family: var(--fm); font-size: 10.5px; letter-spacing: .04em; color: var(--ink-2); }
+/* Where to check the quotes. Underlined (WCAG 1.4.1); a 44px target on touch. */
+.kn-peers-src { margin-top: 22px; font-size: 13.5px; }
+.kn-peers-src a { display: inline-flex; align-items: center; gap: 4px; color: var(--ink-2); text-decoration: underline; text-decoration-color: var(--muted); text-underline-offset: 3px; transition: text-decoration-color .2s, color .2s; }
+.kn-peers-src a:hover { color: var(--ink); text-decoration-color: var(--accent); }
+@media (max-width: 1023px), (pointer: coarse) { .kn-peers-src a { min-height: 44px; } }
 
 /* ================================================================
    08 Contact + footer

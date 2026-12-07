@@ -130,13 +130,19 @@ export const experience = {
 export const testimonials = {
   eyebrow: "Peers",
   headline: ["Endorsed by the people", "I've built with."],
+  // Quotes are whole sentences, word for word, from each person's recommendation. `relation`
+  // is how they worked with him, as their LinkedIn recommendation states it. Dhanya, Anushri
+  // and Keerthana (LinkedIn, Jun–Aug 2026) replaced SEO, market-research and HR quotes
+  // (persona review, round 3: no stated relationship, not engineers). The other three have
+  // no recorded source or relationship yet.
+  linkedin: "https://www.linkedin.com/in/harshan-aiyappa/details/recommendations/",
   items: [
+    { name: "Dhanya Chinivar", role: "GenAI & Full-Stack Engineer", relation: "Worked with him on the same team", quote: "He is dependable, quick to learn, and consistently takes ownership of his work. His ability to handle challenges calmly and work effectively with the team makes him a great colleague." },
     { name: "Aniruddha Bagal", role: "SDE @ Examic EdTech · GitHub Campus Expert", quote: "He translates complex business requirements into scalable solutions. His greatest strength is mentorship — code reviews were always learning opportunities, and he foresees bottlenecks before they become issues." },
+    { name: "Anushri Ranade", role: "AI/ML Engineering Student @ NMIMS", relation: "Reported to him as an intern at Graylinx", quote: "His guidance played a crucial role in helping me understand industrial HVAC systems, IoT architectures, and the practical application of AI in real-world engineering problems." },
     { name: "S Kumar Dhananjaya", role: "Associate SW Engineer @ Examic EdTech", quote: "A rare combination of technical brilliance and a positive, solution-driven mindset. His depth as a full-stack developer and eagerness to take ownership made him an incredible asset to the team." },
+    { name: "Keerthana N", role: "MERN Stack Developer", relation: "Reported to him as a full-stack intern", quote: "He had a remarkable ability to break down complex full-stack development concepts into clear, practical explanations, making it easier to understand both frontend and backend development challenges." },
     { name: "Kaushik N D", role: "Database Developer & ETL Engineer", quote: "Exceptional full-stack developer who proved invaluable to our success. He architects scalable solutions and moves seamlessly between frontend and backend. A true team player with excellent communication." },
-    { name: "Deepak Somayya Mathanda", role: "Digital Marketing & SEO Specialist", quote: "One of the most dedicated and versatile full-stack developers I've met. He turns complex ideas into real-world applications, and leads with empathy while mentoring generously." },
-    { name: "Raghav S", role: "Market Research Analyst", quote: "The analytics dashboard he built reflected the kind of developer he is: thoughtful, user-centric, and impactful. He balances technical depth with clarity and simplicity." },
-    { name: "Yamini Rajkumar", role: "HR Specialist · Recruitment & L&D", quote: "A talented and reliable software developer with strong problem-solving skills and a collaborative approach. Highly recommended." },
   ],
 } as const;
 
