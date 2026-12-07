@@ -36,10 +36,19 @@ export function Cursor() {
       setHover(!labelled && !!t?.closest?.("a, button, [role='button'], input, textarea"));
     };
     const onLeave = () => setVisible(false);
+    // A click usually opens something (a card opens its drawer) while the pointer stays put,
+    // so a label set on pointermove would sit over the new content until the mouse moved.
+    const onDown = () => {
+      last.current = null;
+      setLabel(null);
+      setHover(false);
+    };
     window.addEventListener("pointermove", onMove, { passive: true });
+    window.addEventListener("pointerdown", onDown, { passive: true });
     document.documentElement.addEventListener("pointerleave", onLeave);
     return () => {
       window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerdown", onDown);
       document.documentElement.removeEventListener("pointerleave", onLeave);
     };
   }, [enabled, x, y]);

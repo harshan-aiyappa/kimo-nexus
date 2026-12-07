@@ -34,7 +34,7 @@ function GalleryCard({ p, i, onOpen, wide }: { p: Project; i: number; onOpen: (p
   return (
     <button type="button" className="kn-gcard" onClick={() => onOpen(p)} data-cursor="Open" style={wide ? { flex: "0 0 clamp(380px, 38vw, 580px)" } : undefined}>
       <div className="kn-gcard-media">
-        <RepoCover project={p} index={i} />
+        <RepoCover project={p} />
       </div>
       <div className="kn-gcard-body">
         <h3>{p.title}</h3>

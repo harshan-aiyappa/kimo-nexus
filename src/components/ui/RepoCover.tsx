@@ -27,14 +27,13 @@ const patternFor = (p: Project) => {
  * scripts/sync-repo-languages.mjs). No title: the card, row and drawer already print it, and a
  * second copy in display type was the loudest thing on every card.
  */
-export function RepoCover({ project: p, index, compact }: { project: Project; index?: number; compact?: boolean }) {
+export function RepoCover({ project: p, compact }: { project: Project; compact?: boolean }) {
   const slug = repoSlug(p);
   const langs = (slug && repos[slug]) || [];
   return (
     <div className={compact ? "kn-cover kn-cover--compact" : "kn-cover"} data-pat={patternFor(p)} aria-hidden="true">
       <div className="kn-cover-top">
         <span>{p.category}</span>
-        {index !== undefined ? <span className="kn-cover-no">{String(index + 1).padStart(2, "0")}</span> : null}
       </div>
       <CoverGlyph project={p} />
       {langs.length ? (

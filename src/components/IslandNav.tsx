@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Download, Menu, Moon, Sparkles, Sun, X } from "lucide-react";
-import { navLinks, sections, site } from "@/lib/content";
+import { navLinks, proofPages, sections, site } from "@/lib/content";
 import { scrollToId } from "@/lib/scroll";
 import { useTheme } from "@/app/providers";
 import { ease } from "@/lib/motion";
@@ -186,6 +187,20 @@ export function IslandNav({ onAsk, ready = true }: { onAsk: () => void; ready?: 
                 Email
               </a>
             </div>
+            {/* The proof pages, as in the hero and footer: a phone visitor never sees the hero row once scrolled. */}
+            <p className="kn-hero-proof kn-sheet-proof">
+              <span className="kn-mono">Hiring?</span>
+              <span>
+                {proofPages.map((pg, i) => (
+                  <Fragment key={pg.href}>
+                    {i > 0 ? <span aria-hidden="true"> · </span> : null}
+                    <Link href={pg.href} onClick={() => setOpen(false)}>
+                      {pg.label}
+                    </Link>
+                  </Fragment>
+                ))}
+              </span>
+            </p>
           </motion.div>
         ) : null}
       </AnimatePresence>
