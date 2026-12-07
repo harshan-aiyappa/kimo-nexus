@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import { ArrowDown, GraduationCap, Radio } from "lucide-react";
 import { about, experience, site, skills } from "@/lib/content";
 import { projects } from "@/lib/work";
@@ -20,7 +19,8 @@ const bentoStats = [
   { value: new Set(skills.groups.flatMap((g) => g.items)).size, label: "Tools in the stack" },
 ];
 
-/** About as a bento: statement · portrait · now · stats · local time · résumé · education. */
+/** About as a bento: statement · now · stats · local time · résumé · education. No photo here:
+ *  the face shows once per screen size, in the hero (card on desktop, avatar on phones). */
 export function About() {
   const time = useLocalTime(site.timeZone);
   const [lead, ...rest] = about.paragraphs;
@@ -38,13 +38,6 @@ export function About() {
           ))}
         </Reveal>
 
-        <Reveal className="kn-tile kn-tile--photo">
-          <Image src={site.photo} alt="" fill sizes="(max-width:720px) 92vw, (max-width:1100px) 46vw, 330px" className="kn-portrait" style={{ objectFit: "cover", objectPosition: "50% 30%" }} />
-          <div className="kn-portrait-fade" />
-          <span className="kn-label" style={{ position: "absolute", left: 22, bottom: 20, color: "var(--ink)" }}>
-            {site.name}
-          </span>
-        </Reveal>
 
         <Reveal className="kn-tile kn-tile--now">
           <div className="kn-tile-label">
@@ -53,8 +46,9 @@ export function About() {
           </div>
           <h3 style={{ fontSize: "clamp(22px,2vw,28px)", lineHeight: 1.12 }}>{current?.role}</h3>
           <p style={{ color: "var(--accent)", fontSize: 14, margin: "6px 0 18px" }}>{current?.org}</p>
-          <p style={{ color: "var(--ink-2)", fontSize: 14.5, margin: 0 }}>{current?.desc}</p>
-          <Waveform bars={28} style={{ height: 40, marginTop: 24 }} />
+          <p style={{ color: "var(--ink-2)", fontSize: 14.5, margin: "0 0 24px" }}>{current?.desc}</p>
+          {/* Pinned to the bottom edge so it lines up with the statement tile when Now spans two rows. */}
+          <Waveform bars={28} style={{ height: 40, marginTop: "auto" }} />
         </Reveal>
 
         {bentoStats.map((s) => (

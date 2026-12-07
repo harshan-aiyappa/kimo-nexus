@@ -345,7 +345,8 @@ html.dark .kn-portrait { filter: grayscale(1) contrast(1.04) brightness(1.04); }
 }
 @media (max-width: 719px) {
   .kn-portrait-wrap { max-width: 100%; justify-self: stretch; }
-  .kn-portrait-card { max-height: 68vh; aspect-ratio: 4 / 5; }
+  /* Phones show the face once, as the avatar beside the name; the card would cost a full screen. */
+  .kn-portrait-card { display: none; }
   .kn-hero { padding-bottom: 40px; }
 }
 @media (max-width: 560px) { .kn-hero-foot { gap: 10px; } .kn-stat-l { font-size: 12px; } }
@@ -389,9 +390,8 @@ html.dark .kn-portrait { filter: grayscale(1) contrast(1.04) brightness(1.04); }
 .kn-tile-label { display: flex; align-items: center; gap: 8px; margin-bottom: 18px; }
 .kn-tile--statement p { color: var(--ink-2); font-size: 16px; margin: 0 0 14px; max-width: 62ch; }
 .kn-tile--statement .kn-big { font-family: var(--fd); font-weight: 500; font-size: clamp(1.6rem, 2.7vw, 2.4rem); line-height: 1.08; letter-spacing: -.035em; color: var(--ink); margin: 0 0 22px; max-width: 22ch; }
-.kn-tile--photo { padding: 0; min-height: 320px; }
 .kn-tile--stat .kn-stat-n { font-size: clamp(44px, 5vw, 72px); }
-.kn-tile--now { background: linear-gradient(160deg, color-mix(in srgb, var(--ink) 7%, var(--surface)), var(--surface) 62%); }
+.kn-tile--now { display: flex; flex-direction: column; background: linear-gradient(160deg, color-mix(in srgb, var(--ink) 7%, var(--surface)), var(--surface) 62%); }
 .kn-tile--clock .kn-clock { font-family: var(--fd); font-weight: 500; font-size: clamp(40px, 4.4vw, 64px); letter-spacing: -.05em; line-height: 1; font-variant-numeric: tabular-nums; }
 .kn-tile--cv { display: flex; flex-direction: column; justify-content: space-between; gap: 22px; background: var(--fill); color: var(--fill-ink); border-color: var(--fill); cursor: pointer; }
 .kn-tile--cv:hover { border-color: var(--fill); }
@@ -401,13 +401,12 @@ html.dark .kn-portrait { filter: grayscale(1) contrast(1.04) brightness(1.04); }
 .kn-tile--cv:hover svg { transform: translateY(3px); }
 @media (min-width: 720px) {
   .kn-bento { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .kn-tile--statement { grid-column: span 2; }
+  .kn-tile--statement, .kn-tile--now { grid-column: span 2; }
 }
 @media (min-width: 1100px) {
   .kn-bento { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: minmax(180px, auto); }
   .kn-tile--statement { grid-column: span 2; grid-row: span 2; }
-  .kn-tile--photo { grid-column: span 1; grid-row: span 2; }
-  .kn-tile--now { grid-column: span 1; grid-row: span 2; }
+  .kn-tile--now { grid-column: span 2; grid-row: span 2; }
   .kn-tile--edu, .kn-tile--cv { grid-column: span 2; }
 }
 
@@ -646,7 +645,7 @@ textarea.kn-field { resize: vertical; min-height: 110px; }
    assistant shows shimmering lines until its first token. Static under reduced motion.
    Wells that hold a typographic cover (no image to wait for) don't shimmer: background-position
    animates on the main thread, so a shimmer nobody needs costs a repaint every frame. */
-.kn-skel, :is(.kn-gcard-media, .kn-portrait-card, .kn-tile--photo, .kn-preview, .kn-thumb-wrap):not(:has(.kn-cover)) {
+.kn-skel, :is(.kn-gcard-media, .kn-portrait-card, .kn-preview, .kn-thumb-wrap):not(:has(.kn-cover)) {
   background-color: var(--surface-2);
   background-image: linear-gradient(100deg, transparent 30%, color-mix(in srgb, var(--ink) 7%, transparent) 50%, transparent 70%);
   background-size: 200% 100%;
