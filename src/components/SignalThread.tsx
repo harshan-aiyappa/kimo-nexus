@@ -7,10 +7,11 @@ import { useMedia } from "./ui/useMedia";
 const NS = "http://www.w3.org/2000/svg";
 
 /**
- * "The signal": one continuous line that draws itself as you scroll, from the hero to the
- * contact section. Between sections it sweeps across the page (behind the content); just
- * before each section index it turns into a short waveform — the voice-AI motif — and the
- * node at the index lights up when the signal reaches it.
+ * "The signal": one continuous line that draws itself as you scroll, from under the ticker to
+ * the contact section. It never crosses text: through a section it runs down the left gutter,
+ * and it only sweeps across the page in the empty band between one section's last content and
+ * the next section's index. Just before each index it turns into a short waveform — the
+ * voice-AI motif — and the node at the index lights up when the signal reaches it.
  *
  * The path is rebuilt from the real positions of the `.kn-idx` markers whenever the page
  * resizes, and y always increases along it, so "how far has the signal travelled" is a
@@ -34,7 +35,14 @@ export function SignalThread() {
     track.classList.add("kn-signal-track");
     const line = document.createElementNS(NS, "path");
     line.classList.add("kn-signal-line");
-    svg.append(track, line);
+    // Full-bleed rows (the peers marquee) leave no free gutter: the thread passes under them.
+    const mask = document.createElementNS(NS, "mask");
+    mask.id = "kn-signal-mask";
+    mask.setAttribute("maskUnits", "userSpaceOnUse");
+    const defs = document.createElementNS(NS, "defs");
+    defs.append(mask);
+    for (const p of [track, line]) p.setAttribute("mask", "url(#kn-signal-mask)");
+    svg.append(defs, track, line);
     host.append(svg);
     document.documentElement.classList.add("kn-signal-on");
 
@@ -44,8 +52,7 @@ export function SignalThread() {
 
     const build = () => {
       const markers = [...document.querySelectorAll("main .kn-idx")];
-      const hero = document.querySelector(".kn-hero-foot");
-      if (!markers.length || !hero) return;
+      if (!markers.length) return;
       // Height from the content itself (main + footer), never from scrollHeight — the SVG
       // must not be able to influence the size it is measured from.
       const end = document.querySelector("footer") ?? document.querySelector("main");
@@ -62,34 +69,65 @@ export function SignalThread() {
       const wrap = document.querySelector(".kn-wrap");
       const wr = wrap ? abs(wrap) : { x: 0, w: W };
       const right = Math.min(W - 24, wr.x + wr.w - 28);
+      const gx = abs(markers[0]).x - 22; // the gutter column, just left of "(0N)"
 
-      const h0 = abs(hero);
-      let d = `M ${right} ${h0.y + h0.h + 12}`;
-      let px = right;
-      let py = h0.y + h0.h + 12;
+      // Where the content before a marker's section ends: the bottom of the previous block's
+      // children (its padding is part of the empty band). Null if there is nothing above.
+      const contentEndBefore = (m: Element): number | null => {
+        let el = (m.closest("section") ?? m.parentElement)?.previousElementSibling ?? null;
+        while (el && !el.getBoundingClientRect().height) el = el.previousElementSibling;
+        if (!el) return null;
+        const kids = el.tagName === "SECTION" && el.children.length ? [...el.children] : [el];
+        return Math.max(...kids.map((k) => k.getBoundingClientRect().bottom)) + window.scrollY;
+      };
+
+      let d = "";
+      let py = -Infinity;
       const pts: { x: number; y: number; marker: Element }[] = [];
 
       markers.forEach((m, i) => {
         const r = abs(m);
-        const nx = r.x - 22; // node sits just left of "(0N)"
         const ny = r.y + r.h / 2;
         const waveTop = ny - 120;
-        // sweep: alternate the side the line comes from, curving down to the wave start
-        const midY = (py + waveTop) / 2;
-        const swingX = i % 2 === 0 ? Math.max(nx + 40, right - 60) : nx;
-        d += ` C ${px} ${midY}, ${swingX} ${midY}, ${nx} ${Math.max(py + 40, waveTop)}`;
+        const bandTop = Math.max((contentEndBefore(m) ?? ny - 200) + 28, py + 8);
+        if (!d) {
+          d = `M ${gx} ${bandTop}`;
+        } else {
+          d += ` L ${gx} ${bandTop}`; // down the gutter, past the previous section's content
+        }
+        py = bandTop;
+        // The sweep, only inside the empty band; y increases along every control point, so
+        // the path stays monotonic in y. Bands too short for a readable curve stay straight.
+        const band = waveTop - bandTop;
+        if (band >= 90) {
+          const swingX = i % 2 === 0 ? right : gx + (right - gx) * 0.6;
+          d += ` C ${swingX} ${(bandTop + band * 0.1).toFixed(1)}, ${swingX} ${(bandTop + band * 0.9).toFixed(1)}, ${gx} ${waveTop.toFixed(1)}`;
+          py = waveTop;
+        }
         // waveform: 3 cycles, amplitude easing in then out, y strictly increasing
-        const y0 = Math.max(py + 40, waveTop);
+        const y0 = Math.max(py + 8, waveTop);
+        if (y0 > py) d += ` L ${gx} ${y0.toFixed(1)}`;
         const steps = 36;
         for (let k = 1; k <= steps; k++) {
           const t = k / steps;
           const amp = 11 * Math.sin(Math.PI * t);
-          d += ` L ${(nx + amp * Math.sin(t * Math.PI * 6)).toFixed(1)} ${(y0 + (ny - y0) * t).toFixed(1)}`;
+          d += ` L ${(gx + amp * Math.sin(t * Math.PI * 6)).toFixed(1)} ${(y0 + (ny - y0) * t).toFixed(1)}`;
         }
-        px = nx;
         py = ny;
-        pts.push({ x: nx, y: ny, marker: m });
+        pts.push({ x: gx, y: ny, marker: m });
       });
+
+      mask.replaceChildren();
+      const rect = (x: number, y: number, w: number, h: number, fill: string) => {
+        const r = document.createElementNS(NS, "rect");
+        for (const [k, v] of Object.entries({ x, y, width: w, height: h, fill })) r.setAttribute(k, String(v));
+        mask.append(r);
+      };
+      rect(0, 0, W, docH, "#fff");
+      for (const el of document.querySelectorAll("main .kn-marquee-host")) {
+        const b = abs(el);
+        rect(0, b.y - 6, W, b.h + 12, "#000");
+      }
 
       track.setAttribute("d", d);
       line.setAttribute("d", d);
