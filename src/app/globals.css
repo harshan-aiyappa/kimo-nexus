@@ -130,6 +130,16 @@ img { display: block; max-width: 100%; }
 .kn-mline { display: block; overflow: hidden; padding-bottom: .18em; margin-bottom: -.18em; }
 .kn-min { display: block; transform: translateY(112%); }
 
+/* Hero entrance in CSS, not framer: the copy paints with the HTML instead of waiting for
+   hydration (persona review r3: LCP 3.9 s on a throttled phone). Held while the first-visit
+   intro covers the page: the head script sets data-intro="skip" before first paint when
+   there's no intro, and IntroLoader sets "done" when it lifts. */
+@keyframes kn-rise { from { opacity: 0; transform: translateY(24px); } }
+@keyframes kn-line { from { transform: translateY(112%); } to { transform: none; } }
+.kn-rise { animation: kn-rise .7s cubic-bezier(.22, 1, .36, 1) var(--rise-delay, 0s) both; }
+.kn-min.kn-min--css { transform: none; animation: kn-line .85s cubic-bezier(.22, 1, .36, 1) calc(.06s + var(--i, 0) * .095s) both; }
+html:not([data-intro]) :is(.kn-rise, .kn-min--css) { animation-play-state: paused; }
+
 /* Panels */
 .kn-panel { position: relative; border: 1px solid var(--hairline); border-radius: var(--r-panel); background: var(--surface); box-shadow: var(--inner); overflow: hidden; }
 

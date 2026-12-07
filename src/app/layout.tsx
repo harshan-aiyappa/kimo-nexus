@@ -81,9 +81,9 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <script dangerouslySetInnerHTML={{ __html: themeBoot }} />
         <script dangerouslySetInnerHTML={{ __html: introBoot }} />
         <script dangerouslySetInnerHTML={{ __html: paletteBoot }} />
-        {/* Without JS the intro could never lift, so it must never show. */}
+        {/* Without JS the intro could never lift and no reveal could play, so nothing may wait on them. */}
         <noscript>
-          <style>{`.kn-intro{display:none!important}.kn-min{transform:none!important}`}</style>
+          <style>{`.kn-intro{display:none!important}.kn-min{transform:none!important}.kn-rise,.kn-min--css{animation:none!important}body [style*="opacity:0"]{opacity:1!important;transform:none!important}`}</style>
         </noscript>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       </head>
