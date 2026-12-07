@@ -1,7 +1,9 @@
 "use client";
 
-import { ArrowDown, GraduationCap, Radio } from "lucide-react";
-import { about, experience, site, skills } from "@/lib/content";
+import Link from "next/link";
+import { ArrowDown, ArrowUpRight, GraduationCap, Radio } from "lucide-react";
+import type { EvalSnapshot } from "@/lib/evals/latest";
+import { about, experience, site } from "@/lib/content";
 import { projects } from "@/lib/work";
 import { Reveal } from "../ui/Reveal";
 import { SectionHead } from "../ui/SectionHead";
@@ -12,16 +14,17 @@ import { useLocalTime } from "../ui/useLocalTime";
 const current = experience.items.find((e) => e.current);
 const masters = experience.items.find((e) => e.role.startsWith("MCA"));
 
-// The hero already shows years / apps / mentored; the bento counts what the site itself holds.
+// The hero already shows years / apps / mentored; the bento counts what the site itself holds,
+// plus one number a visitor can check: the assistant's latest eval run (replaced "tools in the
+// stack", a count that proved nothing).
 const bentoStats = [
   { value: projects.filter((p) => p.action === "repo").length, label: "Open-source repos" },
   { value: projects.length, label: "Projects in the archive" },
-  { value: new Set(skills.groups.flatMap((g) => g.items)).size, label: "Tools in the stack" },
 ];
 
 /** About as a bento: statement · now · stats · local time · résumé · education. No photo here:
  *  the face shows once per screen size, in the hero (card on desktop, avatar on phones). */
-export function About() {
+export function About({ evals }: { evals: EvalSnapshot }) {
   const time = useLocalTime(site.timeZone);
   const [lead, ...rest] = about.paragraphs;
 
@@ -59,6 +62,20 @@ export function About() {
             <div className="kn-stat-l">{s.label}</div>
           </Reveal>
         ))}
+
+        <Reveal className="kn-tile kn-tile--stat kn-tile--eval">
+          <Link href="/evals" className="kn-eval-link">
+            <span className="kn-stat-n">
+              <NumberTicker value={Math.round(evals.passRate)} />
+              <span className="kn-accent">%</span>
+            </span>
+            <span className="kn-stat-l">Ask AI eval checks passed</span>
+            <span className="kn-eval-meta">
+              {evals.passed}/{evals.total} · weekly run, {evals.date}
+              <ArrowUpRight size={14} strokeWidth={1.8} aria-hidden="true" />
+            </span>
+          </Link>
+        </Reveal>
 
         <Reveal className="kn-tile kn-tile--clock">
           <div className="kn-tile-label">
