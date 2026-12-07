@@ -75,7 +75,6 @@ body {
   font-family: var(--fb), ui-sans-serif, system-ui, sans-serif;
   background: var(--canvas); color: var(--ink); line-height: 1.6;
   -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
-  font-feature-settings: "ss01", "cv11";
 }
 a { color: var(--accent); text-decoration: none; }
 a, button, [role="button"], input, textarea { -webkit-tap-highlight-color: transparent; }
@@ -392,7 +391,7 @@ html.dark .kn-portrait { filter: grayscale(1) contrast(1.04) brightness(1.04); }
 .kn-tile--statement .kn-big { font-family: var(--fd); font-weight: 500; font-size: clamp(1.6rem, 2.7vw, 2.4rem); line-height: 1.08; letter-spacing: -.035em; color: var(--ink); margin: 0 0 22px; max-width: 22ch; }
 .kn-tile--stat .kn-stat-n { font-size: clamp(44px, 5vw, 72px); }
 .kn-tile--now { display: flex; flex-direction: column; background: linear-gradient(160deg, color-mix(in srgb, var(--ink) 7%, var(--surface)), var(--surface) 62%); }
-.kn-tile--clock .kn-clock { font-family: var(--fd); font-weight: 500; font-size: clamp(40px, 4.4vw, 64px); letter-spacing: -.05em; line-height: 1; font-variant-numeric: tabular-nums; }
+.kn-tile--clock .kn-clock { font-family: var(--fd); font-weight: 500; font-size: clamp(40px, 4.4vw, 64px); letter-spacing: -.05em; line-height: 1; }
 .kn-tile--cv { display: flex; flex-direction: column; justify-content: space-between; gap: 22px; background: var(--fill); color: var(--fill-ink); border-color: var(--fill); cursor: pointer; }
 .kn-tile--cv:hover { border-color: var(--fill); }
 .kn-tile--cv .kn-tile-label, .kn-tile--cv .kn-label { color: var(--fill-ink); }

@@ -1,13 +1,14 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
+import { Schibsted_Grotesk, Geist_Mono, Instrument_Serif } from "next/font/google";
 import "./globals.css";
 import SmoothScroll from "@/components/SmoothScroll";
 import { Providers } from "./providers";
 import { site, socials } from "@/lib/content";
 
-// 2027 type system: one variable grotesk for display + UI, an italic serif for the single
-// accent word per headline, and a mono for labels. See docs/design/REVAMP_2027.md.
-const sans = Geist({ subsets: ["latin"], variable: "--fb", display: "swap" });
+// 2027 type system: Schibsted Grotesk (variable 400–900) for display + UI, Instrument Serif italic
+// for the single accent word per headline, Geist Mono for labels. Schibsted over Geist because its
+// serifed capital I keeps "AI" from reading as "Al" (persona panel 55/70 vs 50). See docs/design/REVAMP_2027.md.
+const sans = Schibsted_Grotesk({ subsets: ["latin"], variable: "--fb", display: "swap" });
 const serif = Instrument_Serif({ subsets: ["latin"], weight: "400", style: ["normal", "italic"], variable: "--fs", display: "swap" });
 const mono = Geist_Mono({ subsets: ["latin"], variable: "--fm", display: "swap" });
 

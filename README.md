@@ -33,14 +33,15 @@ npm run build
 
 ---
 
-## ✨ Design system: "Ember" (2027 revamp)
+## ✨ Design system (2027 revamp)
 
 Full rationale, personas and tokens are in [`docs/design/REVAMP_2027.md`](docs/design/REVAMP_2027.md).
 
-- **Colour:** one signal colour, ember orange (the "on-air" light of voice AI), on warm
-  near-black or warm paper. Every text pair is ≥ 4.5:1 in both themes, with a P3 boost on
-  wide-gamut screens.
-- **Type:** Geist (display + UI), Instrument Serif italic (one accent word per headline),
+- **Colour:** black, grey and white, plus one accent hue (oxblood by default; mono, plum,
+  ultraviolet, redline and parrot via `?palette=`). The hue is confined to one CSS block, and
+  `npm run check:palette` fails if it leaks. Every text pair is ≥ 4.5:1 in both themes. See
+  [ADR 0001](docs/decisions/0001-monochrome-palette.md) and [ADR 0003](docs/decisions/0003-accent-palettes.md).
+- **Type:** Schibsted Grotesk (display + UI), Instrument Serif italic (one accent word per headline),
   Geist Mono (labels).
 - **Layout:** mobile-first. A floating island nav, a bento About, a scroll-pinned featured
   gallery, a filterable archive index and a scroll-filled experience timeline.

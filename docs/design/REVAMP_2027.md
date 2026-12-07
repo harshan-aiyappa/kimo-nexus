@@ -28,7 +28,7 @@ people who **use** it. Each one has a brief and a veto.
 
 | Persona | Owns | Calls made |
 |---|---|---|
-| **Art director** (Awwwards, Godly, CSS Design Awards) | Identity, type, colour | Grotesk + italic serif pairing (Geist / Instrument Serif / Geist Mono). Palette "Mono": black, grey and white only (see Tokens; replaced "Parrot" green on 2026-12-02, [ADR 0001](../decisions/0001-monochrome-palette.md)). A giant faded wordmark closes the page. |
+| **Art director** (Awwwards, Godly, CSS Design Awards) | Identity, type, colour | Grotesk + italic serif pairing (Schibsted Grotesk / Instrument Serif / Geist Mono; Geist sans replaced 2026-12-07). Palette "Mono": black, grey and white only (see Tokens; replaced "Parrot" green on 2026-12-02, [ADR 0001](../decisions/0001-monochrome-palette.md)). A giant faded wordmark closes the page. |
 | **Motion designer** (Codrops, Awwwards SOTD) | Signature motion, rhythm | Five signatures only: line-mask headline reveal, scroll-pinned horizontal gallery, cursor-following preview on the archive list, scroll-linked timeline fill, magnetic CTAs. Everything else is a 0.7s fade-up. A custom cursor on fine pointers only. |
 | **UX / IA strategist** (Mobbin, One Page Love) | Flow, scan path, nav | Drop the sidebar. One floating "island" nav carries the monogram + scroll-progress ring, section links, Ask and the theme switch. Featured work moves up to straight after About. The 10-second scan has to answer: who, what, proof, how to contact. |
 | **Layout / product designer** (BentoGrids, Land-book, Dribbble, Behance) | Section composition | About becomes a bento (statement, portrait, stats, "now", local time, résumé, education). Services become an editorial numbered index. Work splits into a featured *gallery* plus a dense *archive* table. Each section gets a distinct shape. |
@@ -119,7 +119,7 @@ another for the tab's session. `check:palette` allows hue only between the `pale
 
 ### Type, shape, glass
 
-- **Type:** Geist (display + body), Instrument Serif italic (one accent word per headline),
+- **Type:** Schibsted Grotesk (display + body; its serifed capital I keeps "AI" from reading as "Al"), Instrument Serif italic (one accent word per headline),
   Geist Mono (labels). Hero `clamp(3rem, min(7.4vw, 13vh), 8.2rem)`, section `clamp(2.2rem, 5.2vw, 4.6rem)`.
 - **Shape:** 28px panel radius and 999px pills. Surfaces use a 1px hairline plus an inner
   highlight in place of a drop shadow.
