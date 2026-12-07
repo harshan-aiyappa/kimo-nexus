@@ -4,6 +4,17 @@ const token = process.env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN?.trim();
 const host = process.env.NEXT_PUBLIC_POSTHOG_HOST?.trim();
 
 if (token && host) {
+  // Owner self-exclusion: open the site once with ?me=1 on each of your own browsers and phones;
+  // ?me=0 undoes it. posthog-js keeps this one flag in localStorage even with memory persistence,
+  // so it sticks, and only on devices that asked for it. The param leaves the address bar before
+  // anything else runs, so a copied link can never opt a visitor out.
+  const me = new URLSearchParams(window.location.search).get("me");
+  if (me === "1" || me === "0") {
+    const url = new URL(window.location.href);
+    url.searchParams.delete("me");
+    window.history.replaceState(window.history.state, "", url);
+  }
+
   posthog.init(token, {
     // First-party proxy (next.config.ts rewrites) so ad-blockers don't drop events.
     api_host: "/ingest",
@@ -16,6 +27,11 @@ if (token && host) {
     person_profiles: "identified_only",
     capture_exceptions: true,
     debug: process.env.NODE_ENV === "development",
+    // Runs before the first $pageview is sent, so an opted-out load sends nothing at all.
+    loaded: (ph) => {
+      if (me === "1") ph.opt_out_capturing();
+      else if (me === "0") ph.clear_opt_in_out_capturing();
+    },
   });
 
   // Résumé downloads: the strongest hiring signal on the site. One delegated listener covers

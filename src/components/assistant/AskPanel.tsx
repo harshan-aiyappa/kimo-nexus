@@ -182,8 +182,13 @@ export function AskPanel({ onOpenProject, onAction, onClose, initialQuestion }: 
             question,
             history,
             aiSessionId,
-            // This is PostHog's anonymous browser identifier, never visitor-entered data.
-            ...(posthog.__loaded ? { posthogDistinctId: posthog.get_distinct_id() } : {}),
+            // This is PostHog's anonymous browser identifier, never visitor-entered data. An
+            // opted-out browser (?me=1) sends no id, and the server records no AI event for it.
+            ...(posthog.__loaded
+              ? posthog.has_opted_out_capturing()
+                ? { analyticsOptOut: true }
+                : { posthogDistinctId: posthog.get_distinct_id() }
+              : {}),
           }),
           signal: ctrl.signal,
         });
