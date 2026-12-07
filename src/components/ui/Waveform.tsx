@@ -1,13 +1,18 @@
-import type { CSSProperties } from "react";
+"use client";
+
+import { useRef, type CSSProperties } from "react";
+import { useOffscreen } from "./useOffscreen";
 
 /**
  * Animated equalizer/waveform bars — the signature motif. Deterministic markup
  * (no client-only hooks → hydration-safe); the global prefers-reduced-motion CSS
- * neutralizes the animation for reduced-motion users.
+ * neutralizes the animation for reduced-motion users, and the bars pause while off screen.
  */
 export function Waveform({ bars = 42, style }: { bars?: number; style?: CSSProperties }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useOffscreen(ref);
   return (
-    <div aria-hidden="true" style={{ display: "flex", alignItems: "flex-end", gap: 3, ...style }}>
+    <div ref={ref} aria-hidden="true" style={{ display: "flex", alignItems: "flex-end", gap: 3, ...style }}>
       {Array.from({ length: bars }).map((_, i) => {
         // Rounded to fixed precision so the SSR string and the browser-normalized
         // inline style are byte-identical (avoids React 19 style hydration diffs).

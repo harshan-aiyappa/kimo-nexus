@@ -150,10 +150,11 @@ img { display: block; max-width: 100%; }
 /* Live dot */
 /* "Live" without green: a filled dot inside a ring, with a ping. */
 .kn-avail-dot { position: relative; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 2px var(--canvas), 0 0 0 3px var(--ink); margin: 0 3px; flex-shrink: 0; }
-.kn-avail-dot::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: var(--accent); animation: kn-ping 2s cubic-bezier(0, 0, .2, 1) infinite; }
+.kn-avail-dot::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: var(--accent); animation: kn-ping 2s cubic-bezier(0, 0, .2, 1) 4; } /* a few pings on load, then rest: an endless pulse costs a style pass per frame */
 
 /* Waveform bars — CSS-driven so SSR/CSR markup matches (hydration-stable). */
 .kn-bar { flex: 1; min-width: 2px; max-width: 5px; height: 100%; border-radius: 3px; background: linear-gradient(var(--accent), color-mix(in srgb, var(--accent) 30%, transparent)); transform-origin: bottom; transform: scaleY(.4); animation: kn-eq var(--kn-d, 1.1s) ease-in-out var(--kn-dl, 0s) infinite; }
+[data-offscreen] > .kn-bar, .kn-scrollcue[data-offscreen] i::after { animation-play-state: paused; }
 
 .kn-spin { animation: kn-spin .8s linear infinite; }
 
@@ -350,8 +351,9 @@ html.dark .kn-portrait { filter: grayscale(1) contrast(1.04) brightness(1.04); }
 
 .kn-scrollcue { display: none; align-items: center; gap: 10px; font-family: var(--fm); font-size: 11.5px; color: var(--muted); letter-spacing: .06em; text-transform: uppercase; background: none; border: 0; cursor: pointer; padding: 0; }
 .kn-scrollcue i { position: relative; width: 1px; height: 38px; background: var(--hairline); overflow: hidden; }
-.kn-scrollcue i::after { content: ""; position: absolute; left: 0; top: -40%; width: 1px; height: 40%; background: var(--accent); animation: kn-cue 1.8s var(--ease) infinite; }
-@keyframes kn-cue { to { top: 100%; } }
+/* transform, not top: animating top re-ran style and layout every frame while idle at the hero */
+.kn-scrollcue i::after { content: ""; position: absolute; left: 0; top: 0; width: 1px; height: 40%; background: var(--accent); transform: translateY(-100%); animation: kn-cue 1.8s var(--ease) infinite; }
+@keyframes kn-cue { to { transform: translateY(250%); } }
 @media (min-width: 1024px) { .kn-scrollcue { display: inline-flex; } }
 
 /* ================================================================
@@ -370,6 +372,7 @@ html.dark .kn-portrait { filter: grayscale(1) contrast(1.04) brightness(1.04); }
 .kn-marquee-ctl { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; min-width: 44px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--hairline); background: transparent; color: var(--muted); font-family: var(--fm); font-size: 11.5px; letter-spacing: .06em; text-transform: uppercase; cursor: pointer; }
 .kn-marquee-ctl:hover { color: var(--ink); }
 [data-paused="true"] .kn-track { animation-play-state: paused; }
+[data-offscreen] > .kn-track { animation-play-state: paused; }
 .kn-strip-nav { display: flex; gap: 8px; }
 .kn-strip-btn { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--hairline); background: transparent; color: var(--ink); cursor: pointer; }
 .kn-strip-btn:hover { border-color: var(--accent); }
@@ -634,8 +637,10 @@ textarea.kn-field { resize: vertical; min-height: 110px; }
 .kn-ask-rate button:hover, .kn-ask-rate button:focus-visible { color: var(--ink) !important; border-color: var(--ink-3, var(--muted)); }
 
 /* Skeletons — image wells shimmer until the (opaque) image paints over them; the
-   assistant shows shimmering lines until its first token. Static under reduced motion. */
-.kn-skel, .kn-gcard-media, .kn-portrait-card, .kn-tile--photo, .kn-preview, .kn-thumb-wrap {
+   assistant shows shimmering lines until its first token. Static under reduced motion.
+   Wells that hold a typographic cover (no image to wait for) don't shimmer: background-position
+   animates on the main thread, so a shimmer nobody needs costs a repaint every frame. */
+.kn-skel, :is(.kn-gcard-media, .kn-portrait-card, .kn-tile--photo, .kn-preview, .kn-thumb-wrap):not(:has(.kn-cover)) {
   background-color: var(--surface-2);
   background-image: linear-gradient(100deg, transparent 30%, color-mix(in srgb, var(--ink) 7%, transparent) 50%, transparent 70%);
   background-size: 200% 100%;

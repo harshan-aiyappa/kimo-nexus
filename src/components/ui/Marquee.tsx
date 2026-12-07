@@ -1,4 +1,7 @@
-import { Fragment, type CSSProperties, type ReactNode } from "react";
+"use client";
+
+import { Fragment, useRef, type CSSProperties, type ReactNode } from "react";
+import { useOffscreen } from "./useOffscreen";
 
 /**
  * Infinite CSS marquee. `repeat` tiles short content so one copy is wider than the viewport
@@ -19,8 +22,10 @@ export function Marquee({ children, duration = 40, reverse = false, repeat = 1, 
         </div>
       ),
     );
+  const ref = useRef<HTMLDivElement>(null);
+  useOffscreen(ref);
   return (
-    <div className={className} style={{ overflow: "hidden", ...style }}>
+    <div ref={ref} className={className} style={{ overflow: "hidden", ...style }}>
       <div className="kn-track" data-rev={reverse} style={{ "--dur": `${duration}s` } as CSSProperties}>
         <div className="kn-track-copy">{tiles(false)}</div>
         <div className="kn-track-copy" aria-hidden="true">
