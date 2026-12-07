@@ -7,8 +7,15 @@ import type { CSSProperties } from "react";
 /**
  * Counts up to `value` once when scrolled into view; respects reduced motion.
  * Renders the final value on the server and first paint (crawlers, link previews,
- * no-JS); only tickers that start off-screen reset to 0 and animate, so nothing flashes.
+ * no-JS); only tickers that start well below the fold reset to 0 and animate, so nothing
+ * flashes. One sitting just under the fold (the hero stats at 1280×720) keeps its value:
+ * resetting it left "0.0 / 0+ / 0+" on the first screen until the visitor scrolled.
+ * Assistive tech reads the final value; the moving digits are aria-hidden, so a focused
+ * link never announces "0%".
  */
+/** How far below the fold a ticker may start and still skip the count-up, as a share of the viewport. */
+const FOLD_SLACK = 0.2;
+
 export function NumberTicker({
   value,
   dec = 0,
@@ -23,7 +30,7 @@ export function NumberTicker({
   style?: CSSProperties;
 }) {
   const ref = useRef<HTMLSpanElement>(null);
-  const inView = useInView(ref, { once: true, amount: 0.5 });
+  const inView = useInView(ref, { once: true, amount: "some" });
   const reduce = useReducedMotion();
   const [display, setDisplay] = useState(value);
   const armed = useRef(false);
@@ -32,7 +39,7 @@ export function NumberTicker({
     const el = ref.current;
     if (!el || reduce) return;
     const r = el.getBoundingClientRect();
-    if (r.top < window.innerHeight && r.bottom > 0) return;
+    if (r.top < window.innerHeight * (1 + FOLD_SLACK) && r.bottom > 0) return;
     armed.current = true;
     const raf = requestAnimationFrame(() => setDisplay(0));
     return () => cancelAnimationFrame(raf);
@@ -57,8 +64,14 @@ export function NumberTicker({
 
   return (
     <span ref={ref} className={className} style={style}>
-      {display.toFixed(dec)}
-      {suffix}
+      <span className="kn-sr">
+        {value.toFixed(dec)}
+        {suffix}
+      </span>
+      <span aria-hidden="true">
+        {display.toFixed(dec)}
+        {suffix}
+      </span>
     </span>
   );
 }
