@@ -22,6 +22,37 @@ export function IslandNav({ onAsk }: { onAsk: () => void }) {
   const [open, setOpen] = useState(false);
   const ringRef = useRef<SVGCircleElement>(null);
   const burgerRef = useRef<HTMLButtonElement>(null);
+  const navRef = useRef<HTMLElement>(null);
+
+  // Over the inverted band, the translucent glass let the band's opposite-theme colour through
+  // and the links dropped to ~2.5:1. Watch the strip the nav occupies and go near-opaque there.
+  useEffect(() => {
+    const nav = navRef.current;
+    const bands = [...document.querySelectorAll<HTMLElement>(".kn-band")];
+    if (!nav || !bands.length) return;
+    let io: IntersectionObserver | null = null;
+    const over = new Set<Element>();
+    const watch = () => {
+      io?.disconnect();
+      over.clear();
+      nav.removeAttribute("data-over-band");
+      const bottom = Math.ceil(nav.getBoundingClientRect().bottom);
+      io = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((e) => (e.isIntersecting ? over.add(e.target) : over.delete(e.target)));
+          nav.toggleAttribute("data-over-band", over.size > 0);
+        },
+        { rootMargin: `0px 0px -${Math.max(0, window.innerHeight - bottom)}px 0px` },
+      );
+      bands.forEach((b) => io!.observe(b));
+    };
+    watch();
+    window.addEventListener("resize", watch);
+    return () => {
+      window.removeEventListener("resize", watch);
+      io?.disconnect();
+    };
+  }, []);
 
   // Scroll progress → ring (direct DOM write; no re-render per scroll frame).
   useEffect(() => {
@@ -72,8 +103,8 @@ export function IslandNav({ onAsk }: { onAsk: () => void }) {
 
   return (
     <>
-      <nav className="kn-island" aria-label="Primary">
-        <button type="button" className="kn-island-mark" onClick={() => go("hero")} aria-label="Back to top">
+      <nav ref={navRef} className="kn-island" aria-label="Primary">
+        <button type="button" className="kn-island-mark" onClick={() => go("hero")} aria-label="HA, back to top">
           <svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true">
             <circle cx="22" cy="22" r={R} fill="none" stroke="var(--hairline)" strokeWidth="1.5" />
             <circle ref={ringRef} cx="22" cy="22" r={R} fill="none" stroke="var(--accent)" strokeWidth="1.5" strokeLinecap="round" strokeDasharray={C} strokeDashoffset={C} />

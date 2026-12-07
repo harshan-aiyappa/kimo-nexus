@@ -226,6 +226,7 @@ html:not(.dark) .kn-band {
    Island nav
    ================================================================ */
 .kn-island { position: fixed; z-index: 80; top: calc(14px + env(safe-area-inset-top, 0px)); left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 4px; padding: 6px; border-radius: 999px; background: var(--glass); border: 1px solid var(--hairline); box-shadow: var(--shadow-card), var(--inner); -webkit-backdrop-filter: blur(18px) saturate(1.5); backdrop-filter: blur(18px) saturate(1.5); max-width: calc(100vw - 24px); transition: transform .5s var(--ease), opacity .4s; }
+.kn-island[data-over-band] { background: color-mix(in srgb, var(--surface) 96%, transparent); }
 .kn-island-mark { position: relative; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; border: 0; background: transparent; cursor: pointer; color: var(--ink); flex-shrink: 0; }
 .kn-island-mark span { font-family: var(--fd); font-weight: 600; font-size: 13px; letter-spacing: -.03em; }
 .kn-island-mark svg { position: absolute; inset: 0; transform: rotate(-90deg); }
