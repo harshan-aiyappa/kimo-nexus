@@ -25,7 +25,7 @@ function useCanPin() {
 
 function GalleryCard({ p, i, onOpen, wide }: { p: Project; i: number; onOpen: (p: Project) => void; wide?: boolean }) {
   return (
-    <button type="button" className="kn-gcard" onClick={() => onOpen(p)} data-cursor="Open" style={wide ? { flex: "0 0 clamp(380px, 38vw, 580px)" } : undefined} aria-label={`${p.title} — ${p.category}. Open details`}>
+    <button type="button" className="kn-gcard" onClick={() => onOpen(p)} data-cursor="Open" style={wide ? { flex: "0 0 clamp(380px, 38vw, 580px)" } : undefined}>
       <div className="kn-gcard-media">
         <RepoCover project={p} index={i} />
       </div>

@@ -124,9 +124,9 @@ export function IslandNav({ onAsk }: { onAsk: () => void }) {
           })}
         </div>
 
-        <button type="button" className="kn-island-ask" onClick={onAsk} aria-label="Ask the portfolio assistant (Command K)">
+        <button type="button" className="kn-island-ask" onClick={onAsk} aria-keyshortcuts="Meta+K Control+K">
           <Sparkles size={15} strokeWidth={2} aria-hidden="true" />
-          Ask
+          Ask<span className="kn-sr"> the portfolio assistant</span>
           <kbd aria-hidden="true">⌘K</kbd>
         </button>
         <a href={site.resume} download className="kn-island-icon" aria-label="Download résumé (PDF)" title="Résumé">

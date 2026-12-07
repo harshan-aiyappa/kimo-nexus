@@ -52,7 +52,9 @@ export function AskBar({ onAsk }: { onAsk: (question?: string) => void }) {
 
   return (
     <div ref={ref} className="kn-ask" role="group" aria-label="Ask about my work">
-      <button type="button" className="kn-ask-open" onClick={() => onAsk()} aria-label="Ask the portfolio assistant anything">
+      <button type="button" className="kn-ask-open" onClick={() => onAsk()}>
+        {/* The typed example is decoration; this is the name (no aria-label, so it can't contradict what's visible). */}
+        <span className="kn-sr">Ask the portfolio assistant anything</span>
         <span className="kn-ask-spark" aria-hidden="true">
           <Sparkles size={18} strokeWidth={1.8} />
         </span>
