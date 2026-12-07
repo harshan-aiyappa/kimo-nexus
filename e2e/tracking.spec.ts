@@ -274,3 +274,18 @@ test.describe("a crawler user agent", () => {
     expect(ph.events).toEqual([]);
   });
 });
+
+test("?me=1 still opts out when the link carries copy-paste debris (live failure, 7 Dec: ?me=1`)", async ({ page }) => {
+  const ph = await capturePostHog(page);
+  await page.goto("/?me=1%60");
+  // The whole switch leaves the address bar, debris included.
+  await expect.poll(() => new URL(page.url()).search, { timeout: 10_000 }).toBe("");
+  expect(await page.evaluate(() => Object.keys(localStorage).filter((k) => k.includes("ph_opt_in_out")))).toHaveLength(1);
+
+  await page.goto("/");
+  const input = await openAsk(page);
+  await input.fill("What did Harshan build with Kafka?");
+  await input.press("Enter");
+  await expect(page.locator(".kn-ask-a").last()).not.toBeEmpty({ timeout: 15_000 });
+  expect(ph.events).toEqual([]);
+});
