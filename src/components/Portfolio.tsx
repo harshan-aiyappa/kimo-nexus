@@ -101,7 +101,7 @@ export function Portfolio({ evals }: { evals: EvalSnapshot }) {
       <IntroLoader onDone={markIntroDone} />
       <BackgroundFX />
       <SignalThread />
-      <IslandNav onAsk={() => openAsk()} />
+      <IslandNav onAsk={() => openAsk()} ready={introDone} />
       <Cursor />
 
       <main id="main-content" tabIndex={-1} style={{ outline: "none" }}>

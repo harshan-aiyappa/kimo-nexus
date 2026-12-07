@@ -7,15 +7,17 @@ import { navLinks, sections, site } from "@/lib/content";
 import { scrollToId } from "@/lib/scroll";
 import { useTheme } from "@/app/providers";
 import { ease } from "@/lib/motion";
+import { Monogram } from "./ui/Monogram";
 
 const R = 20; // progress ring radius (44px mark)
 const C = 2 * Math.PI * R;
 
 /**
  * Floating "island" nav — replaces the sidebar card, icon rail, burger and top progress bar.
- * Monogram doubles as the scroll-progress ring and a back-to-top button.
+ * Monogram doubles as the scroll-progress ring and a back-to-top button; the HA inside is written
+ * in the footer signature's pen once the intro has gone (`ready`).
  */
-export function IslandNav({ onAsk }: { onAsk: () => void }) {
+export function IslandNav({ onAsk, ready = true }: { onAsk: () => void; ready?: boolean }) {
   const { theme, toggle, mounted } = useTheme();
   const reduce = useReducedMotion();
   const [active, setActive] = useState("hero");
@@ -105,11 +107,11 @@ export function IslandNav({ onAsk }: { onAsk: () => void }) {
     <>
       <nav ref={navRef} className="kn-island" aria-label="Primary">
         <button type="button" className="kn-island-mark" onClick={() => go("hero")} aria-label="HA, back to top">
-          <svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true">
+          <svg className="kn-ring" width="44" height="44" viewBox="0 0 44 44" aria-hidden="true">
             <circle cx="22" cy="22" r={R} fill="none" stroke="var(--hairline)" strokeWidth="1.5" />
             <circle ref={ringRef} cx="22" cy="22" r={R} fill="none" stroke="var(--accent)" strokeWidth="1.5" strokeLinecap="round" strokeDasharray={C} strokeDashoffset={C} />
           </svg>
-          <span aria-hidden="true">HA</span>
+          <Monogram ready={ready} />
         </button>
 
         <div className="kn-island-links">
