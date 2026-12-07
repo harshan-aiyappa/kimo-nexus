@@ -360,6 +360,7 @@ html.dark .kn-portrait { filter: grayscale(1) contrast(1.04) brightness(1.04); }
 .kn-ticker { position: relative; z-index: 2; border-top: 1px solid var(--hairline); border-bottom: 1px solid var(--hairline); padding: clamp(18px, 2.4vw, 28px) 0; overflow: hidden; }
 .kn-ticker-mask { -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 88%, transparent); mask-image: linear-gradient(90deg, transparent, #000 8%, #000 88%, transparent); }
 .kn-track { display: flex; width: max-content; animation: kn-marquee var(--dur, 40s) linear infinite; }
+.kn-track-copy { display: flex; flex-shrink: 0; }
 .kn-track[data-rev="true"] { animation-name: kn-marquee-rev; }
 .kn-track:hover, .kn-marquee-host:hover .kn-track { animation-play-state: paused; }
 .kn-ticker-item { display: inline-flex; align-items: center; gap: clamp(22px, 3vw, 44px); padding-right: clamp(22px, 3vw, 44px); font-family: var(--fd); font-weight: 500; font-size: clamp(22px, 3.2vw, 44px); letter-spacing: -.035em; color: var(--muted); white-space: nowrap; }
