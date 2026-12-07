@@ -326,6 +326,9 @@ html.dark .kn-portrait { filter: grayscale(1) contrast(1.04) brightness(1.04); }
 @media (min-width: 720px) {
   .kn-now { position: absolute; z-index: 4; left: -36px; bottom: 28px; max-width: 290px; margin: 0; }
 }
+/* The overhang eats the column gap, which is narrower below 1280px: keep 32px+ clear of the Ask bar. */
+@media (min-width: 1024px) and (max-width: 1279px) { .kn-now { left: -16px; } }
+@media (min-width: 720px) and (max-width: 1023px) { .kn-now { left: 12px; max-width: calc(100% - 24px); } }
 
 .kn-hero-foot { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: clamp(28px, 4vh, 52px); padding-top: 20px; border-top: 1px solid var(--hairline); }
 .kn-stat-n { font-family: var(--fd); font-weight: 500; font-size: clamp(28px, min(3.4vw, 6vh), 48px); letter-spacing: -.04em; line-height: 1; }

@@ -33,7 +33,7 @@ export function Hero({ onScrollTo, onAsk, ready = true }: { onScrollTo: (id: str
         <p className="kn-hero-id" style={{ alignItems: "center" }}>
           {/* Phones: the face shows up in the first glance, beside the name. */}
           <span className="kn-hero-avatar" aria-hidden="true">
-            <Image src={site.photo} alt="" width={40} height={40} sizes="40px" priority />
+            <Image src={site.photo} alt="" width={40} height={40} sizes="40px" loading="eager" />
           </span>
           <strong>{site.name}</strong>
           <span>{hero.eyebrow}</span>
@@ -86,7 +86,7 @@ export function Hero({ onScrollTo, onAsk, ready = true }: { onScrollTo: (id: str
             transition={{ duration: 1.1, ease: ease.out, delay: 0.2 }}
           >
             <motion.div style={{ position: "absolute", inset: "-6% 0", y: imgY }}>
-              <Image src={site.photo} alt={`Portrait of ${site.name}`} fill priority sizes="(max-width:719px) 48px, (max-width:1023px) 40vw, 400px" className="kn-portrait" style={{ objectFit: "cover", objectPosition: "50% 28%" }} />
+              <Image src={site.photo} alt={`Portrait of ${site.name}`} fill preload sizes="(max-width:719px) 48px, (max-width:1023px) 40vw, 400px" className="kn-portrait" style={{ objectFit: "cover", objectPosition: "50% 28%" }} />
             </motion.div>
             <div className="kn-portrait-fade" />
           </motion.div>
