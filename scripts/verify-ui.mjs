@@ -1,7 +1,8 @@
 // UI verification suite for the 2027 revamp: axe WCAG 2.2 AA (both themes), accent-only hue scan,
 // overflow at 11 widths, console errors, links/anchors, contact errors, Ask flow, covers, motion,
 // tap targets, every palette x theme, hero field, marquees, dialogs, ⌘K search, gallery focus,
-// nav over the inverted band, idle work, case-study drawers, the eval tile and the phone layout.
+// nav over the inverted band, idle work, case-study drawers, the eval tile, the phone layout, the pen
+// signature, the proof links (hero, ⌘K, footer) and the signal thread staying clear of text.
 //
 //   npm run dev                                   # in another terminal
 //   npm run verify:ui -- [baseUrl] [group]        # default http://localhost:3000; group filters by name
@@ -321,6 +322,8 @@ await group("drawers", async () => {
   for (const [w, theme] of [[1440, "dark"], [390, "light"]]) {
     const { ctx, page, errors } = await open(w, theme);
     const bad = [];
+    // The archive's first rows skip the gallery six; they sit behind "Show all".
+    await page.locator("#archive button", { hasText: /^Show all/ }).click();
     for (const t of FEATURED) {
       await page.locator(".kn-row-btn", { hasText: t }).first().click();
       await page.waitForTimeout(250);
@@ -358,8 +361,9 @@ await group("bento", async () => {
   check("eval tile links to /evals with a pass rate and run date", !!t && t.href === "/evals" && /\d+%/.test(t.text) && /\d+\/\d+ · weekly run, \d{1,2} \w{3}/.test(t.text), JSON.stringify(t));
   await ctx.close();
   const m = await open(390, "light");
-  const tiles = await m.page.evaluate(() => [...document.querySelectorAll(".kn-bento > .kn-tile--stat")].map((e) => Math.round(e.getBoundingClientRect().width)));
-  check("phone: two plain counts side by side, eval tile full width", tiles.length === 3 && tiles[0] === tiles[1] && tiles[2] > tiles[0] * 1.8, JSON.stringify(tiles));
+  // The bento holds only what nothing else on the page says: statement, now, the eval strip (full width).
+  const tiles = await m.page.evaluate(() => { const g = document.querySelector(".kn-bento"); return { n: g.children.length, eval: Math.round(g.querySelector(".kn-tile--eval").getBoundingClientRect().width), grid: Math.round(g.getBoundingClientRect().width) }; });
+  check("phone: bento is statement, now and a full-width eval strip", tiles.n === 3 && tiles.eval === tiles.grid, JSON.stringify(tiles));
   await m.page.locator(".kn-island-ask").click();
   await m.page.waitForTimeout(400);
   const inp = await m.page.evaluate(() => { const i = document.querySelector("[role=dialog] input, [role=dialog] textarea"); return i ? Math.round(i.getBoundingClientRect().bottom) : null; });
@@ -414,6 +418,54 @@ await group("pen", async () => {
   check("signature: a click replays it", replay.state === "signing" && replay.shown < replay.n, JSON.stringify(replay));
   check("pen: no console errors with full motion", errors.length === 0, errors.slice(0, 3).join(" | "));
   await ctx.close();
+});
+
+// Persona review 3 (2026-12-07): the proof pages are reachable from the first screen, ⌘K and the
+// footer; the hero stays one viewport at 1440; the signal thread never crosses text.
+await group("proof", async () => {
+  const { ctx, page } = await open(1440, "light", { reduce: false });
+  const hero = await page.evaluate(() => ({
+    links: [...document.querySelectorAll(".kn-hero-proof a")].map((a) => a.getAttribute("href")),
+    cta: [...document.querySelectorAll(".kn-hero-ctas button")].some((b) => /Start a project/.test(b.textContent)),
+    footer: [...document.querySelectorAll("footer nav a")].map((a) => a.getAttribute("href")),
+    h: Math.round(document.querySelector("#hero").getBoundingClientRect().height),
+  }));
+  check("hero: Start a project + JD Match/evals links; footer links both; hero is one viewport at 1440", hero.cta && hero.links.join() === "/match,/evals" && hero.footer.join() === "/match,/evals" && hero.h <= 900, JSON.stringify(hero));
+  await page.keyboard.press("Meta+k"); await page.waitForTimeout(400);
+  await page.keyboard.type("evals"); await page.waitForTimeout(200);
+  await page.keyboard.press("Enter");
+  await page.waitForURL("**/evals", { timeout: 8000 }).catch(() => {});
+  check("⌘K: \"evals\" + Enter opens /evals", page.url().endsWith("/evals"), page.url());
+  await ctx.close();
+  for (const w of [1440, 1024, 900]) {
+    const { ctx: c, page: pg } = await open(w, "light", { reduce: false });
+    await settle(pg);
+    await pg.waitForTimeout(1200); // the thread rebuilds 150ms after layout settles
+    const r = await pg.evaluate(() => {
+      const line = document.querySelector(".kn-signal-line");
+      if (!line) return { err: "no thread" };
+      const box = line.ownerSVGElement.getBoundingClientRect();
+      const ox = box.left + scrollX, oy = box.top + scrollY;
+      const masked = [...document.querySelectorAll("main .kn-marquee-host")].map((e) => { const b = e.getBoundingClientRect(); return [b.top + scrollY - 6, b.bottom + scrollY + 6]; });
+      const pts = [];
+      const total = line.getTotalLength();
+      for (let l = 0; l < total; l += 3) { const q = line.getPointAtLength(l); const y = q.y + oy; if (!masked.some(([a, b]) => y >= a && y <= b)) pts.push([q.x + ox, y]); }
+      const rects = [];
+      const tw = document.createTreeWalker(document.querySelector("main"), NodeFilter.SHOW_TEXT);
+      for (let n = tw.nextNode(); n; n = tw.nextNode()) {
+        if (!n.textContent.trim() || n.parentElement.closest(".kn-gallery-pin")) continue; // pinned cards are opaque and move
+        const cs = getComputedStyle(n.parentElement);
+        if (cs.visibility === "hidden" || +cs.opacity === 0) continue;
+        const rg = document.createRange(); rg.selectNodeContents(n);
+        for (const q of rg.getClientRects()) if (q.width && q.height) rects.push([q.left + scrollX - 3, q.top + scrollY - 3, q.right + scrollX + 3, q.bottom + scrollY + 3, n.textContent.trim().slice(0, 24)]);
+      }
+      const hits = new Set();
+      for (const [x, y] of pts) for (const [l, t, rr, b, txt] of rects) if (x >= l && x <= rr && y >= t && y <= b) hits.add(txt);
+      return { hits: [...hits].slice(0, 5), samples: pts.length };
+    });
+    check(`signal thread crosses no text at ${w}px`, !r.err && r.hits.length === 0 && r.samples > 500, JSON.stringify(r));
+    await c.close();
+  }
 });
 
 await browser.close();

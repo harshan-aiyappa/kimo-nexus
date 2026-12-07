@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform } from "framer-motion";
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, BookOpen, Lock } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowRight, BookOpen, GitBranch, Lock, Plus } from "lucide-react";
 import { projects, featuredProjects, filters, type Project } from "@/lib/work";
 import { scrollToId, scrollToY } from "@/lib/scroll";
 import { ease } from "@/lib/motion";
@@ -14,7 +14,14 @@ import { FINE_POINTER, useMedia } from "../ui/useMedia";
 import posthog from "posthog-js";
 
 const GALLERY = featuredProjects.slice(0, 6);
-const ARCHIVE_PREVIEW = 12;
+// "All" leads with the projects the gallery doesn't show; the gallery six come last, so the
+// first screen of the archive is new work, not a repeat (persona review, 2026-12-07).
+const GALLERY_IDS = new Set(GALLERY.map((p) => p.id));
+const ARCHIVE_ALL = [...projects.filter((p) => !GALLERY_IDS.has(p.id)), ...GALLERY];
+const ARCHIVE_PREVIEW = 8;
+// Page scroll per pixel of sideways travel. Under 1, the track moves faster than the page, so the
+// pin costs less height (it was 2,468px of scroll at 1440 for one row of cards).
+const PIN_SCROLL = 0.6;
 const pad = (n: number) => String(n).padStart(2, "0");
 
 /** Pinning needs room and a precise pointer; touch and reduced-motion get a native snap strip. */
@@ -85,7 +92,7 @@ function PinnedGallery({ onOpen }: { onOpen: (p: Project) => void }) {
   const smooth = useSpring(scrollYProgress, { stiffness: 140, damping: 30, mass: 0.4 });
   const x = useTransform(smooth, [0, 1], [0, -dist]);
 
-  // The track moves with page scroll (x = -(scrollY - pinTop)), so keyboard focus on a card
+  // The track moves with page scroll (x = -(scrollY - pinTop) / PIN_SCROLL), so keyboard focus on a card
   // that's off to the right scrolls the page to the matching point instead of letting the
   // browser scroll the sticky box sideways, which desynced the track from the page.
   const onFocus = (e: React.FocusEvent) => {
@@ -100,11 +107,11 @@ function PinnedGallery({ onOpen }: { onOpen: (p: Project) => void }) {
     const inTrack = c.left - t.left; // card's distance from the track's start
     const target = c.left < box.left ? inTrack : inTrack + c.width - box.width; // align the near edge
     const shift = Math.min(dist, Math.max(0, target));
-    scrollToY(pin.getBoundingClientRect().top + window.scrollY + shift);
+    scrollToY(pin.getBoundingClientRect().top + window.scrollY + shift * PIN_SCROLL);
   };
 
   return (
-    <div ref={pinRef} className="kn-gallery-pin" style={{ height: `calc(100dvh + ${dist}px)` }}>
+    <div ref={pinRef} className="kn-gallery-pin" style={{ height: `calc(100dvh + ${Math.round(dist * PIN_SCROLL)}px)` }}>
       <div className="kn-gallery-sticky">
         <div className="kn-wrap">
           <div className="kn-gallery-head">
@@ -156,7 +163,8 @@ function StripGallery({ onOpen }: { onOpen: (p: Project) => void }) {
 }
 
 function ActionIcon({ p }: { p: Project }) {
-  if (p.action === "repo") return <ArrowUpRight size={18} strokeWidth={1.8} aria-label="Open source" />;
+  // Rows open the details drawer, so no ↗ here: that glyph promises an external link.
+  if (p.action === "repo") return <GitBranch size={16} strokeWidth={1.8} aria-label="Open source" />;
   if (p.action === "prop") return <Lock size={16} strokeWidth={1.8} aria-label="Proprietary" />;
   return <BookOpen size={16} strokeWidth={1.8} aria-label="Academic" />;
 }
@@ -172,7 +180,7 @@ function Archive({ onOpen, filter, onFilterChange }: { onOpen: (p: Project) => v
   const sx = useSpring(mx, { stiffness: 260, damping: 28 });
   const sy = useSpring(my, { stiffness: 260, damping: 28 });
 
-  const filtered = useMemo(() => (filter === "All" ? projects : projects.filter((p) => p.group === filter)), [filter]);
+  const filtered = useMemo(() => (filter === "All" ? ARCHIVE_ALL : projects.filter((p) => p.group === filter)), [filter]);
   const counts = useMemo(() => Object.fromEntries(filters.map((f) => [f, f === "All" ? projects.length : projects.filter((p) => p.group === f).length])), []);
   const visible = showAll || filter !== "All" ? filtered : filtered.slice(0, ARCHIVE_PREVIEW);
   const preview = fine && !reduce;
@@ -233,6 +241,7 @@ function Archive({ onOpen, filter, onFilterChange }: { onOpen: (p: Project) => v
               </span>
               <span className="kn-row-end" style={{ justifyContent: "flex-end" }}>
                 <ActionIcon p={p} />
+                <Plus size={16} strokeWidth={1.8} aria-hidden="true" className="kn-row-open" />
               </span>
             </button>
           </li>

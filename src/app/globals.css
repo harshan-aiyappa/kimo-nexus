@@ -292,6 +292,12 @@ html[data-intro="skip"] .kn-intro { display: none; }
 .kn-h1 .kn-serif { letter-spacing: -.025em; padding-right: .04em; }
 .kn-hero-lead { max-width: 60ch; margin: clamp(20px, 2.6vh, 32px) 0 0; font-size: clamp(16px, 1.35vw, 19px); line-height: 1.6; color: var(--ink-2); }
 .kn-hero-ctas { display: flex; flex-wrap: wrap; gap: 12px; margin-top: clamp(16px, 2.4vh, 24px); }
+.kn-hero-proof { display: grid; gap: 1px; margin: 0 0 0 6px; align-self: center; font-size: 13.5px; line-height: 1.3; color: var(--muted); }
+.kn-hero-proof .kn-mono { font-size: 10.5px; letter-spacing: .07em; text-transform: uppercase; }
+.kn-hero-proof a { display: inline-block; padding: 3px 0; color: var(--ink); text-decoration: underline; text-decoration-color: var(--muted); text-underline-offset: 3px; transition: text-decoration-color .2s; }
+.kn-hero-proof a:hover { text-decoration-color: var(--accent); }
+/* Touch: full 44px targets (the row is already wrapping there, so the height is free). */
+@media (max-width: 1023px), (pointer: coarse) { .kn-hero-proof a { display: inline-flex; align-items: center; min-height: 44px; padding: 0; } }
 
 /* Ask bar — AI-native entry */
 .kn-ask { display: flex; align-items: center; gap: 12px; width: min(100%, 560px); min-height: 60px; margin-top: clamp(20px, 3vh, 30px); padding: 8px 8px 8px 18px; border-radius: 999px; border: 1px solid var(--hairline); background: var(--glass); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: var(--shadow-card), var(--inner); cursor: text; text-align: left; color: var(--muted); font-size: 15px; transition: border-color .3s; }
@@ -326,6 +332,9 @@ html.dark .kn-portrait { filter: grayscale(1) contrast(1.04) brightness(1.04); }
 @media (min-width: 720px) {
   .kn-now { position: absolute; z-index: 4; left: -36px; bottom: 28px; max-width: 290px; margin: 0; }
 }
+/* The overhang eats the column gap, which is narrower below 1280px: keep 32px+ clear of the Ask bar. */
+@media (min-width: 1024px) and (max-width: 1279px) { .kn-now { left: -16px; } }
+@media (min-width: 720px) and (max-width: 1023px) { .kn-now { left: 12px; max-width: calc(100% - 24px); } }
 
 .kn-hero-foot { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: clamp(28px, 4vh, 52px); padding-top: 20px; border-top: 1px solid var(--hairline); }
 .kn-stat-n { font-family: var(--fd); font-weight: 500; font-size: clamp(28px, min(3.4vw, 6vh), 48px); letter-spacing: -.04em; line-height: 1; }
@@ -360,7 +369,9 @@ html.dark .kn-portrait { filter: grayscale(1) contrast(1.04) brightness(1.04); }
 /* ================================================================
    Marquee ticker
    ================================================================ */
-.kn-ticker { position: relative; z-index: 2; border-top: 1px solid var(--hairline); border-bottom: 1px solid var(--hairline); padding: clamp(18px, 2.4vw, 28px) 0; overflow: hidden; }
+.kn-ticker { position: relative; z-index: 2; display: flex; align-items: center; gap: 10px; border-top: 1px solid var(--hairline); border-bottom: 1px solid var(--hairline); padding: clamp(18px, 2.4vw, 28px) var(--gutter) clamp(18px, 2.4vw, 28px) 0; overflow: hidden; }
+.kn-ticker > .kn-ticker-mask { flex: 1; min-width: 0; }
+.kn-ticker-ctl { order: 2; flex-shrink: 0; width: 44px; padding: 0; }
 .kn-ticker-mask { -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 88%, transparent); mask-image: linear-gradient(90deg, transparent, #000 8%, #000 88%, transparent); }
 .kn-track { display: flex; width: max-content; animation: kn-marquee var(--dur, 40s) linear infinite; }
 .kn-track-copy { display: flex; flex-shrink: 0; }
@@ -383,14 +394,6 @@ html.dark .kn-portrait { filter: grayscale(1) contrast(1.04) brightness(1.04); }
    02 About — bento
    ================================================================ */
 .kn-bento { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); }
-/* Phones: the two plain counts sit side by side instead of costing a screen of stacked tiles;
-   everything else, the eval tile included, keeps the full width. */
-@media (max-width: 719px) {
-  .kn-bento { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-  .kn-bento > * { grid-column: span 2; }
-  .kn-bento > .kn-tile--stat:not(.kn-tile--eval) { grid-column: span 1; padding: 20px; }
-  .kn-bento > .kn-tile--stat:not(.kn-tile--eval) .kn-stat-n { font-size: 40px; }
-}
 .kn-tile { position: relative; border: 1px solid var(--hairline); border-radius: var(--r-panel); background: var(--surface); box-shadow: var(--inner); padding: clamp(22px, 2.4vw, 32px); overflow: hidden; min-width: 0; transition: border-color .35s; }
 .kn-tile:hover { border-color: color-mix(in srgb, var(--accent) 30%, var(--hairline)); }
 .kn-tile h3 { font-family: var(--fd); font-weight: 500; letter-spacing: -.03em; margin: 0; }
@@ -398,9 +401,13 @@ html.dark .kn-portrait { filter: grayscale(1) contrast(1.04) brightness(1.04); }
 .kn-tile--statement p { color: var(--ink-2); font-size: 16px; margin: 0 0 14px; max-width: 62ch; }
 .kn-tile--statement .kn-big { font-family: var(--fd); font-weight: 500; font-size: clamp(1.6rem, 2.7vw, 2.4rem); line-height: 1.08; letter-spacing: -.035em; color: var(--ink); margin: 0 0 22px; max-width: 22ch; }
 .kn-tile--stat .kn-stat-n { font-size: clamp(44px, 5vw, 72px); }
-/* The eval tile is a link to /evals: the whole tile is the target, the arrow nudges on hover. */
+/* The eval strip is a link to /evals: the whole tile is the target, the arrow nudges on hover.
+   Stacked on phones; one row (number · what it is · run) from 720px. */
 .kn-eval-link { display: flex; flex-direction: column; height: 100%; color: inherit; }
 .kn-eval-link .kn-stat-n, .kn-eval-link .kn-stat-l { display: block; }
+.kn-eval-text { display: grid; gap: 6px; margin-top: 10px; }
+.kn-eval-text .kn-stat-l { margin-top: 0; color: var(--ink); font-size: 15px; }
+.kn-eval-sub { font-size: 13.5px; line-height: 1.5; color: var(--muted); max-width: 52ch; }
 .kn-eval-link::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
 .kn-eval-meta { display: inline-flex; align-items: center; gap: 6px; margin-top: auto; padding-top: 14px; font-family: var(--fm); font-size: 11.5px; color: var(--ink-2); }
 .kn-eval-meta svg { color: var(--accent); transition: transform .3s var(--ease); }
@@ -409,29 +416,22 @@ html.dark .kn-portrait { filter: grayscale(1) contrast(1.04) brightness(1.04); }
 .kn-eval-link:focus-visible { outline: none; }
 .kn-tile--eval:has(.kn-eval-link:focus-visible) { outline: 2px solid var(--accent); outline-offset: 3px; }
 .kn-tile--now { display: flex; flex-direction: column; background: linear-gradient(160deg, color-mix(in srgb, var(--ink) 7%, var(--surface)), var(--surface) 62%); }
-.kn-tile--clock .kn-clock { font-family: var(--fd); font-weight: 500; font-size: clamp(40px, 4.4vw, 64px); letter-spacing: -.05em; line-height: 1; }
-.kn-tile--cv { display: flex; flex-direction: column; justify-content: space-between; gap: 22px; background: var(--fill); color: var(--fill-ink); border-color: var(--fill); cursor: pointer; }
-.kn-tile--cv:hover { border-color: var(--fill); }
-.kn-tile--cv .kn-tile-label, .kn-tile--cv .kn-label { color: var(--fill-ink); }
-.kn-tile--cv h3 { font-size: clamp(26px, 2.6vw, 34px); }
-.kn-tile--cv svg { transition: transform .4s var(--ease); }
-.kn-tile--cv:hover svg { transform: translateY(3px); }
 @media (min-width: 720px) {
-  .kn-bento { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .kn-tile--statement, .kn-tile--now { grid-column: span 2; }
+  .kn-eval-link { flex-direction: row; align-items: center; gap: clamp(20px, 3vw, 40px); }
+  .kn-eval-text { flex: 1; margin-top: 0; }
+  .kn-eval-meta { margin-top: 0; padding-top: 0; align-self: flex-end; }
 }
 @media (min-width: 1100px) {
-  .kn-bento { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: minmax(180px, auto); }
-  .kn-tile--statement { grid-column: span 2; grid-row: span 2; }
-  .kn-tile--now { grid-column: span 2; grid-row: span 2; }
-  .kn-tile--edu, .kn-tile--cv { grid-column: span 2; }
+  .kn-bento { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .kn-tile--eval { grid-column: 1 / -1; }
 }
 
 /* ================================================================
    03 Work — gallery + archive
    ================================================================ */
 .kn-gallery-pin { position: relative; }
-.kn-gallery-sticky { position: sticky; top: 0; height: 100dvh; display: flex; flex-direction: column; justify-content: flex-start; padding-top: clamp(80px, 10vh, 100px); overflow: hidden; overflow: clip; }
+/* Centred in the space under the nav, so the pinned screen has no dead band below the cards. */
+.kn-gallery-sticky { position: sticky; top: 0; height: 100dvh; display: flex; flex-direction: column; justify-content: center; padding: clamp(72px, 9vh, 92px) 0 clamp(16px, 3vh, 32px); overflow: hidden; overflow: clip; }
 .kn-gallery-track { display: flex; gap: clamp(14px, 1.6vw, 24px); will-change: transform; }
 .kn-gallery-strip { display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 6px; margin: 0 calc(-1 * var(--gutter)); padding-left: var(--gutter); padding-right: var(--gutter); scroll-padding-left: var(--gutter); }
 .kn-gcard { position: relative; flex: 0 0 clamp(280px, 82vw, 560px); scroll-snap-align: start; border: 1px solid var(--hairline); border-radius: var(--r-panel); background: var(--surface); overflow: hidden; cursor: pointer; text-align: left; color: inherit; padding: 0; font: inherit; display: flex; flex-direction: column; transition: border-color .35s; }
@@ -475,7 +475,7 @@ html.dark .kn-portrait { filter: grayscale(1) contrast(1.04) brightness(1.04); }
 .kn-cover-legend span { display: inline-flex; align-items: center; gap: 6px; }
 .kn-cover-legend b { width: 8px; height: 8px; border-radius: 2px; }
 .kn-cover-legend em { font-style: normal; color: var(--muted); }
-.kn-cover-path { margin-top: 8px; font-family: var(--fm); font-size: 11px; color: var(--muted); }
+.kn-cover-path { display: flex; align-items: center; gap: 6px; margin-top: 8px; font-family: var(--fm); font-size: 11px; color: var(--muted); }
 .kn-cover--compact { padding: 16px; }
 /* Narrow covers (phone strip, hover preview): drop the repo path and third language so the
    drawing keeps at least ~60px instead of being squeezed to a sliver. */
@@ -501,8 +501,10 @@ html.dark .kn-gcard:hover .kn-thumb, html.dark .kn-row:hover .kn-thumb { filter:
 .kn-modal-close { position: absolute; top: 14px; right: 14px; z-index: 3; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border-radius: 12px; border: 1px solid var(--hairline); background: color-mix(in srgb, var(--surface) 82%, transparent); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); color: var(--ink); cursor: pointer; }
 .kn-modal--drawer { justify-content: flex-end; align-items: stretch; padding: 0; }
 .kn-modal--drawer .kn-modal-panel { width: min(720px, 100%); height: 100dvh; max-height: none; border-radius: 22px 0 0 22px; border-right: 0; }
-/* Sticky so the drawer can always be closed mid-read; the negative margin tucks the cover under it. */
-.kn-modal--drawer .kn-modal-close { position: sticky; top: 14px; margin: 14px 14px -58px auto; }
+/* Sticky so the drawer can always be closed mid-read; solid, so text never scrolls under the button. */
+.kn-modal-bar { position: sticky; top: 0; z-index: 3; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 12px 10px clamp(22px, 3vw, 32px); background: var(--surface); border-bottom: 1px solid var(--hairline); }
+.kn-modal-bar .kn-modal-close { position: static; background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.kn-modal-bar-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--fm); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
 .kn-modal--drawer .kn-thumb-wrap { aspect-ratio: 5 / 2; }
 /* The dialog prints the category above the title, so the cover drops its own copy. */
 .kn-modal-panel .kn-cover-top { display: none; }
@@ -534,7 +536,7 @@ html.dark .kn-gcard:hover .kn-thumb, html.dark .kn-row:hover .kn-thumb { filter:
 .kn-case-note { margin: -12px 0 0; font-size: 12.5px; line-height: 1.5; color: var(--muted); }
 
 /* archive */
-.kn-archive { margin-top: clamp(64px, 9vw, 120px); }
+.kn-archive { margin-top: clamp(48px, 6vw, 88px); }
 .kn-filters { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 18px; }
 .kn-filter { flex: 0 0 auto; height: 44px; padding: 0 15px; border-radius: 999px; border: 1px solid var(--hairline); background: transparent; color: var(--muted); font-size: 13px; font-weight: 500; cursor: pointer; white-space: nowrap; transition: .25s; font-family: inherit; }
 .kn-filter:hover { color: var(--ink); }
@@ -552,8 +554,10 @@ html.dark .kn-gcard:hover .kn-thumb, html.dark .kn-row:hover .kn-thumb { filter:
 .kn-row-stack { display: none; gap: 6px; justify-content: flex-end; flex-wrap: wrap; }
 .kn-row-end { display: flex; align-items: center; gap: 10px; color: var(--muted); }
 .kn-row:hover .kn-row-end { color: var(--accent); }
+.kn-row-open { transition: transform .45s var(--ease); }
+.kn-row:hover .kn-row-open, .kn-row-btn:focus-visible .kn-row-open { transform: rotate(90deg); }
 @media (min-width: 900px) {
-  .kn-row-btn { grid-template-columns: 44px minmax(0, 1.2fr) minmax(0, .8fr) minmax(0, 1.2fr) 40px; padding: 22px 8px; }
+  .kn-row-btn { grid-template-columns: 44px minmax(0, 1.2fr) minmax(0, .8fr) minmax(0, 1.2fr) 56px; padding: 22px 8px; }
   .kn-row-cat { grid-column: auto; }
   .kn-row-stack { display: flex; }
 }
@@ -584,14 +588,9 @@ html.dark .kn-gcard:hover .kn-thumb, html.dark .kn-row:hover .kn-thumb { filter:
 .kn-hire-steps b { font-weight: 500; font-size: 16px; letter-spacing: -.01em; }
 .kn-hire-steps span:last-child { color: var(--ink-2); font-size: 14.5px; }
 @media (min-width: 900px) { .kn-hire-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-.kn-hire-offers { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; border-top: 1px solid var(--hairline); }
-.kn-hire-offers li { display: grid; gap: 4px; padding: 16px 0; border-bottom: 1px solid var(--hairline); }
-.kn-hire-offers b { font-family: var(--fm), ui-monospace, monospace; font-weight: 500; font-size: 12.5px; letter-spacing: .04em; text-transform: uppercase; color: var(--accent); }
-.kn-hire-offers span { color: var(--ink-2); font-size: 15px; }
 .kn-hire-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 24px; }
 .kn-hire-note { color: var(--muted); font-size: 14px; margin: 0; max-width: 52ch; }
 @media (max-width: 520px) { .kn-hire-foot .kn-btn { width: 100%; white-space: normal; } }
-@media (min-width: 900px) { .kn-hire-offers { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 40px; } }
 
 /* ================================================================
    05 Stack
@@ -673,6 +672,9 @@ textarea.kn-field { resize: vertical; min-height: 110px; }
 
 .kn-footer { position: relative; z-index: 2; border-top: 1px solid var(--hairline); padding-top: 32px; overflow: hidden; }
 .kn-footer-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px 24px; font-size: 13px; color: var(--muted); }
+.kn-footer-proof { display: flex; gap: 18px; }
+.kn-footer-proof a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink); text-decoration: underline; text-decoration-color: var(--muted); text-underline-offset: 3px; transition: text-decoration-color .2s; }
+.kn-footer-proof a:hover { text-decoration-color: var(--accent); }
 .kn-footer-row button { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; color: var(--ink); background: transparent; border: 1px solid var(--hairline); border-radius: 999px; padding: 8px 15px; min-height: 44px; cursor: pointer; }
 /* Pen-drawn SVGs (ui/usePenDraw.ts: the footer signature, the nav monogram). Strokes are
    pathLength 1, so a dash of 1 with offset 1 hides one fully; each draws after its own --at for
@@ -698,6 +700,7 @@ textarea.kn-field { resize: vertical; min-height: 110px; }
 .kn-pal-row { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 10px; min-height: 44px; padding: 11px 12px; border-radius: 10px; border: 0; cursor: pointer; text-align: left; background: transparent; color: var(--ink); font-family: inherit; }
 .kn-pal-row[data-active="true"] { background: var(--accent-soft); }
 .kn-pal-row--ask { border-top: 1px solid var(--hairline); border-radius: 0 0 10px 10px; margin-top: 4px; }
+.kn-pal-sub { display: block; margin-top: 2px; font-size: 12.5px; color: var(--muted); }
 .kn-pal-hint { flex-shrink: 0; font-family: var(--fm); font-size: 10.5px; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
 .kn-pal-row:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 .kn-ask-input { flex: 1; min-width: 0; font-family: inherit; font-size: 16px; color: var(--ink); background: var(--surface-2); border: 1px solid var(--hairline); border-radius: 10px; padding: 9px 12px; outline: none; transition: border-color .2s ease; }
@@ -786,7 +789,7 @@ html.lenis, html.lenis body { height: auto; }
 .kn-evals-cat p { margin: 0; font-size: 13px; line-height: 1.5; color: var(--ink-2); }
 .kn-evals-bar { height: 6px; border-radius: 6px; background: var(--surface-2); overflow: hidden; }
 .kn-evals-bar i { display: block; height: 100%; background: var(--ink); border-radius: 6px; }
-.kn-evals-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1px; margin-top: 14px; border: 1px solid var(--hairline); border-radius: 14px; overflow: hidden; background: var(--hairline); }
+.kn-evals-stats { margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1px; margin-top: 14px; border: 1px solid var(--hairline); border-radius: 14px; overflow: hidden; background: var(--hairline); }
 .kn-evals-stats > div { background: var(--surface); padding: 14px 16px; display: grid; gap: 6px; }
 .kn-evals-stats dt { font-size: 10.5px; letter-spacing: .05em; color: var(--muted); }
 .kn-evals-stats dd { margin: 0; font-size: 15px; overflow-wrap: anywhere; }
@@ -830,7 +833,8 @@ html.lenis, html.lenis body { height: auto; }
 .kn-match-group ul { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--hairline); }
 .kn-match-group li { display: grid; grid-template-columns: minmax(120px, 200px) minmax(0, 1fr); gap: 12px; padding: 10px 2px; border-bottom: 1px solid var(--hairline); font-size: 14px; }
 .kn-match-group li span { color: var(--ink-2); }
-.kn-match-group li a { color: var(--ink); text-underline-offset: 3px; }
+.kn-match-group li a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--muted); text-underline-offset: 3px; transition: text-decoration-color .2s; }
+.kn-match-group li a:hover { text-decoration-color: var(--accent); }
 .kn-match-terms { margin: 0; font-size: 14px; line-height: 1.7; color: var(--ink-2); }
 .kn-match-note { margin: 0; font-size: 12.5px; color: var(--muted); }
 @media (max-width: 560px) {

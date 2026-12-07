@@ -120,9 +120,19 @@ export function ProjectModal({ project, onClose }: { project: Project | null; on
         data-hidescroll
         className="kn-modal-panel"
       >
-        <button ref={closeRef} type="button" onClick={onClose} aria-label="Close" className="kn-modal-close">
-          <X size={18} strokeWidth={2} />
-        </button>
+        {cs ? (
+          // Drawers scroll a long read: the close button gets a solid strip instead of floating over the text.
+          <div className="kn-modal-bar">
+            <span className="kn-modal-bar-title" aria-hidden="true">{p.title}</span>
+            <button ref={closeRef} type="button" onClick={onClose} aria-label="Close" className="kn-modal-close">
+              <X size={18} strokeWidth={2} />
+            </button>
+          </div>
+        ) : (
+          <button ref={closeRef} type="button" onClick={onClose} aria-label="Close" className="kn-modal-close">
+            <X size={18} strokeWidth={2} />
+          </button>
+        )}
         <div className="kn-thumb-wrap">
           {p.action === "repo" ? <RepoCover project={p} /> : <ProjectThumb project={p} sizes="(max-width: 640px) 100vw, 560px" />}
         </div>

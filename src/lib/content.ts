@@ -42,6 +42,8 @@ export const hero = {
   lead:
     `I design and ship production systems across the stack — from LLM and voice pipelines to the APIs, infrastructure, and interfaces around them. ${yrs} years turning hard problems into simple, reliable products.`,
   primaryCta: { label: "View Work", href: "#work" },
+  // Founders land here too; the contact form is the start of a project.
+  projectCta: { label: "Start a project", href: "#contact" },
   stats: [
     { value: yearsExperience, dec: 1, suffix: "", label: "Years experience" },
     { value: 40, dec: 0, suffix: "+", label: "Production apps shipped" },
@@ -77,12 +79,13 @@ export const services = {
   // site (projects, Experience), so nothing here claims more than the rest of the page shows.
   hire: {
     title: "Freelance & client projects",
-    lead: "Have a requirement or a problem worth solving? Bring it to me. I take on freelance and client projects for startups, businesses and teams, from a first prototype to a production launch.",
+    lead: "Have a requirement or a problem worth solving? Bring it to me. I take on freelance and client projects for startups, businesses and teams (AI features, web and mobile apps, backends), from a first prototype to a production launch.",
     steps: [
       { title: "Talk it through", desc: "Over coffee or a call. You bring the requirement; I ask the questions that shape it." },
       { title: "Propose a solution", desc: "The approach, scope and plan, in plain words, before any code." },
       { title: "Build and hand over", desc: "Built to production standard, shipped, and handed over with docs." },
     ],
+    // Not rendered: the service rows above the panel say the same. Kept for the assistant (knowledge.ts, localAnswer.ts).
     offers: [
       { title: "AI solutions", desc: "Assistants and RAG over your own documents, voice agents, LLM features inside an existing product, and workflow automation." },
       { title: "Web apps", desc: "Next.js and React front ends with a Node.js or FastAPI backend, from dashboards to customer-facing products." },
@@ -142,6 +145,13 @@ export const contact = {
   sub: "Open to senior full-stack / AI engineering roles, and to freelance projects: AI solutions, web and mobile apps. The fastest way to reach me is email.",
   email: site.email,
 } as const;
+
+// The two pages that let a hiring manager check the claims themselves. Linked from the hero,
+// the ⌘K palette and the footer (persona review: they were reachable only from inside Ask).
+export const proofPages = [
+  { href: "/match", label: "JD Match", hint: "Check a job description against his work", keywords: "job description jd hiring role requirements match fit gaps" },
+  { href: "/evals", label: "Ask AI evals", hint: "How the assistant is tested, every run", keywords: "evals evaluation tests quality accuracy latency assistant" },
+] as const;
 
 export const footer = {
   builtWith: "Built with Next.js · Tailwind · Framer Motion",

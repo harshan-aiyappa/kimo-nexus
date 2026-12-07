@@ -1,10 +1,11 @@
 "use client";
 
 import Image from "next/image";
-import { useRef } from "react";
+import Link from "next/link";
+import { Fragment, useRef } from "react";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { ArrowDownRight, ArrowRight, Download, MapPin } from "lucide-react";
-import { about, hero, site } from "@/lib/content";
+import { about, hero, proofPages, site } from "@/lib/content";
 import { AskBar } from "../ui/AskBar";
 import { ease } from "@/lib/motion";
 import { Reveal } from "../ui/Reveal";
@@ -33,7 +34,7 @@ export function Hero({ onScrollTo, onAsk, ready = true }: { onScrollTo: (id: str
         <p className="kn-hero-id" style={{ alignItems: "center" }}>
           {/* Phones: the face shows up in the first glance, beside the name. */}
           <span className="kn-hero-avatar" aria-hidden="true">
-            <Image src={site.photo} alt="" width={40} height={40} sizes="40px" priority />
+            <Image src={site.photo} alt="" width={40} height={40} sizes="40px" loading="eager" />
           </span>
           <strong>{site.name}</strong>
           <span>{hero.eyebrow}</span>
@@ -69,9 +70,26 @@ export function Hero({ onScrollTo, onAsk, ready = true }: { onScrollTo: (id: str
             <button type="button" className="kn-btn kn-btn--accent" onClick={() => onScrollTo("#work")} {...mag}>
               {hero.primaryCta.label} <ArrowRight size={17} strokeWidth={2} className="kn-arrow" />
             </button>
+            <button type="button" className="kn-btn kn-btn--ghost" onClick={() => onScrollTo(hero.projectCta.href)} {...mag}>
+              {hero.projectCta.label}
+            </button>
             <a href={site.resume} download className="kn-btn kn-btn--ghost" {...mag}>
               Résumé <Download size={16} strokeWidth={1.8} />
             </a>
+            {/* Proof a hiring manager can run themselves, one click from the first screen. */}
+            <p className="kn-hero-proof">
+              <span className="kn-mono">Hiring?</span>
+              <span>
+                {proofPages.map((pg, i) => (
+                  <Fragment key={pg.href}>
+                    {i > 0 ? <span aria-hidden="true"> · </span> : null}
+                    <Link href={pg.href} title={pg.hint}>
+                      {pg.label}
+                    </Link>
+                  </Fragment>
+                ))}
+              </span>
+            </p>
           </Reveal>
         </div>
 
@@ -86,7 +104,7 @@ export function Hero({ onScrollTo, onAsk, ready = true }: { onScrollTo: (id: str
             transition={{ duration: 1.1, ease: ease.out, delay: 0.2 }}
           >
             <motion.div style={{ position: "absolute", inset: "-6% 0", y: imgY }}>
-              <Image src={site.photo} alt={`Portrait of ${site.name}`} fill priority sizes="(max-width:719px) 48px, (max-width:1023px) 40vw, 400px" className="kn-portrait" style={{ objectFit: "cover", objectPosition: "50% 28%" }} />
+              <Image src={site.photo} alt={`Portrait of ${site.name}`} fill preload sizes="(max-width:719px) 48px, (max-width:1023px) 40vw, 400px" className="kn-portrait" style={{ objectFit: "cover", objectPosition: "50% 28%" }} />
             </motion.div>
             <div className="kn-portrait-fade" />
           </motion.div>

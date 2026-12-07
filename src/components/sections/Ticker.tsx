@@ -9,8 +9,10 @@ import { Marquee } from "../ui/Marquee";
 export function Ticker() {
   const [paused, setPaused] = useState(false);
   return (
-    <div className="kn-ticker" role="region" aria-label="Technologies I work with" data-paused={paused} style={{ position: "relative" }}>
-      <button type="button" className="kn-marquee-ctl" aria-pressed={paused} aria-label={paused ? "Play technology ticker" : "Pause technology ticker"} onClick={() => setPaused((p) => !p)} style={{ position: "absolute", right: "var(--gutter)", top: "50%", transform: "translateY(-50%)", zIndex: 2, background: "var(--canvas)", width: 36, padding: 0, justifyContent: "center" }}>
+    <div className="kn-ticker" role="region" aria-label="Technologies I work with" data-paused={paused}>
+      {/* First in the DOM (the control comes before the moving content), drawn at the end of the
+          row: the words fade out before reaching it instead of running underneath. */}
+      <button type="button" className="kn-marquee-ctl kn-ticker-ctl" aria-pressed={paused} aria-label={paused ? "Play technology ticker" : "Pause technology ticker"} onClick={() => setPaused((p) => !p)}>
         {paused ? <Play size={13} strokeWidth={2} /> : <Pause size={13} strokeWidth={2} />}
       </button>
       <Marquee duration={48} className="kn-ticker-mask">
