@@ -1,8 +1,9 @@
 "use client";
 
-import Image from "next/image";
-import { ArrowDown, GraduationCap, Radio } from "lucide-react";
-import { about, experience, site, skills } from "@/lib/content";
+import Link from "next/link";
+import { ArrowDown, ArrowUpRight, GraduationCap, Radio } from "lucide-react";
+import type { EvalSnapshot } from "@/lib/evals/latest";
+import { about, experience, site } from "@/lib/content";
 import { projects } from "@/lib/work";
 import { Reveal } from "../ui/Reveal";
 import { SectionHead } from "../ui/SectionHead";
@@ -13,15 +14,17 @@ import { useLocalTime } from "../ui/useLocalTime";
 const current = experience.items.find((e) => e.current);
 const masters = experience.items.find((e) => e.role.startsWith("MCA"));
 
-// The hero already shows years / apps / mentored; the bento counts what the site itself holds.
+// The hero already shows years / apps / mentored; the bento counts what the site itself holds,
+// plus one number a visitor can check: the assistant's latest eval run (replaced "tools in the
+// stack", a count that proved nothing).
 const bentoStats = [
   { value: projects.filter((p) => p.action === "repo").length, label: "Open-source repos" },
   { value: projects.length, label: "Projects in the archive" },
-  { value: new Set(skills.groups.flatMap((g) => g.items)).size, label: "Tools in the stack" },
 ];
 
-/** About as a bento: statement · portrait · now · stats · local time · résumé · education. */
-export function About() {
+/** About as a bento: statement · now · stats · local time · résumé · education. No photo here:
+ *  the face shows once per screen size, in the hero (card on desktop, avatar on phones). */
+export function About({ evals }: { evals: EvalSnapshot }) {
   const time = useLocalTime(site.timeZone);
   const [lead, ...rest] = about.paragraphs;
 
@@ -38,13 +41,6 @@ export function About() {
           ))}
         </Reveal>
 
-        <Reveal className="kn-tile kn-tile--photo">
-          <Image src={site.photo} alt="" fill sizes="(max-width:720px) 92vw, (max-width:1100px) 46vw, 330px" className="kn-portrait" style={{ objectFit: "cover", objectPosition: "50% 30%" }} />
-          <div className="kn-portrait-fade" />
-          <span className="kn-label" style={{ position: "absolute", left: 22, bottom: 20, color: "var(--ink)" }}>
-            {site.name}
-          </span>
-        </Reveal>
 
         <Reveal className="kn-tile kn-tile--now">
           <div className="kn-tile-label">
@@ -53,8 +49,9 @@ export function About() {
           </div>
           <h3 style={{ fontSize: "clamp(22px,2vw,28px)", lineHeight: 1.12 }}>{current?.role}</h3>
           <p style={{ color: "var(--accent)", fontSize: 14, margin: "6px 0 18px" }}>{current?.org}</p>
-          <p style={{ color: "var(--ink-2)", fontSize: 14.5, margin: 0 }}>{current?.desc}</p>
-          <Waveform bars={28} style={{ height: 40, marginTop: 24 }} />
+          <p style={{ color: "var(--ink-2)", fontSize: 14.5, margin: "0 0 24px" }}>{current?.desc}</p>
+          {/* Pinned to the bottom edge so it lines up with the statement tile when Now spans two rows. */}
+          <Waveform bars={28} style={{ height: 40, marginTop: "auto" }} />
         </Reveal>
 
         {bentoStats.map((s) => (
@@ -65,6 +62,20 @@ export function About() {
             <div className="kn-stat-l">{s.label}</div>
           </Reveal>
         ))}
+
+        <Reveal className="kn-tile kn-tile--stat kn-tile--eval">
+          <Link href="/evals" className="kn-eval-link">
+            <span className="kn-stat-n">
+              <NumberTicker value={Math.round(evals.passRate)} />
+              <span className="kn-accent">%</span>
+            </span>
+            <span className="kn-stat-l">Ask AI eval checks passed</span>
+            <span className="kn-eval-meta">
+              {evals.passed}/{evals.total} · weekly run, {evals.date}
+              <ArrowUpRight size={14} strokeWidth={1.8} aria-hidden="true" />
+            </span>
+          </Link>
+        </Reveal>
 
         <Reveal className="kn-tile kn-tile--clock">
           <div className="kn-tile-label">

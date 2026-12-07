@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform } from "framer-motion";
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, BookOpen, Lock } from "lucide-react";
 import { projects, featuredProjects, filters, type Project } from "@/lib/work";
-import { scrollToId } from "@/lib/scroll";
+import { scrollToId, scrollToY } from "@/lib/scroll";
 import { ease } from "@/lib/motion";
 import { Reveal } from "../ui/Reveal";
 import { SectionHead } from "../ui/SectionHead";
@@ -25,7 +25,7 @@ function useCanPin() {
 
 function GalleryCard({ p, i, onOpen, wide }: { p: Project; i: number; onOpen: (p: Project) => void; wide?: boolean }) {
   return (
-    <button type="button" className="kn-gcard" onClick={() => onOpen(p)} data-cursor="Open" style={wide ? { flex: "0 0 clamp(380px, 38vw, 580px)" } : undefined} aria-label={`${p.title} — ${p.category}. Open details`}>
+    <button type="button" className="kn-gcard" onClick={() => onOpen(p)} data-cursor="Open" style={wide ? { flex: "0 0 clamp(380px, 38vw, 580px)" } : undefined}>
       <div className="kn-gcard-media">
         <RepoCover project={p} index={i} />
       </div>
@@ -85,6 +85,24 @@ function PinnedGallery({ onOpen }: { onOpen: (p: Project) => void }) {
   const smooth = useSpring(scrollYProgress, { stiffness: 140, damping: 30, mass: 0.4 });
   const x = useTransform(smooth, [0, 1], [0, -dist]);
 
+  // The track moves with page scroll (x = -(scrollY - pinTop)), so keyboard focus on a card
+  // that's off to the right scrolls the page to the matching point instead of letting the
+  // browser scroll the sticky box sideways, which desynced the track from the page.
+  const onFocus = (e: React.FocusEvent) => {
+    const card = (e.target as HTMLElement).closest<HTMLElement>(".kn-gcard");
+    const pin = pinRef.current;
+    const track = trackRef.current;
+    if (!card || !pin || !track || !dist || !card.matches(":focus-visible")) return;
+    const c = card.getBoundingClientRect();
+    const t = track.getBoundingClientRect(); // moved by the transform, like the card
+    const box = { left: t.left + (smooth.get() * dist), width: track.clientWidth }; // the visible window
+    if (c.left >= box.left - 1 && c.right <= box.left + box.width + 1) return;
+    const inTrack = c.left - t.left; // card's distance from the track's start
+    const target = c.left < box.left ? inTrack : inTrack + c.width - box.width; // align the near edge
+    const shift = Math.min(dist, Math.max(0, target));
+    scrollToY(pin.getBoundingClientRect().top + window.scrollY + shift);
+  };
+
   return (
     <div ref={pinRef} className="kn-gallery-pin" style={{ height: `calc(100dvh + ${dist}px)` }}>
       <div className="kn-gallery-sticky">
@@ -95,7 +113,7 @@ function PinnedGallery({ onOpen }: { onOpen: (p: Project) => void }) {
               <motion.span style={{ scaleX: smooth }} />
             </div>
           </div>
-          <motion.div ref={trackRef} className="kn-gallery-track" style={{ x }}>
+          <motion.div ref={trackRef} className="kn-gallery-track" style={{ x }} onFocus={onFocus}>
             {GALLERY.map((p, i) => (
               <GalleryCard key={p.id} p={p} i={i} onOpen={onOpen} wide />
             ))}

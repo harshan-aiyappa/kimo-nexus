@@ -1,9 +1,11 @@
 #!/usr/bin/env node
 /**
- * Palette guard: the site is black, grey and white only (docs/design/REVAMP_2027.md §Tokens).
- * Scans src/ for colour literals (hex, rgb[a], hsl[a], oklch, color(display-p3 …)) and fails if
- * any of them carries hue. Greys (R = G = B, zero saturation or chroma) pass. Also requires the
- * stylesheet to override browser autofill colours, which no literal would reveal.
+ * Palette guard: the site is black, grey and white plus one accent (docs/design/REVAMP_2027.md
+ * §Tokens, docs/decisions/0003-accent-palettes.md). Scans src/ for colour literals (hex, rgb[a],
+ * hsl[a], oklch, color(display-p3 …)) and fails if any of them carries hue, except between the
+ * `palette:start` / `palette:end` markers in globals.css, where the accent hues are defined.
+ * Greys (R = G = B, zero saturation or chroma) pass. Also requires the stylesheet to override
+ * browser autofill colours, which no literal would reveal.
  *
  *   node scripts/check-palette.mjs        # exit 1 and list offenders if any colour has hue
  */
@@ -50,11 +52,16 @@ const CHECKS = [
 
 const offenders = [];
 let scanned = 0;
+let paletteLines = 0;
 for (const file of walk(join(ROOT, "src"))) {
   scanned++;
+  let inPalette = false;
   readFileSync(file, "utf8")
     .split("\n")
     .forEach((line, i) => {
+      if (line.includes("palette:start")) inPalette = true;
+      if (line.includes("palette:end")) inPalette = false;
+      if (inPalette) return void paletteLines++;
       for (const { re, hue } of CHECKS) {
         for (const m of line.matchAll(re)) {
           if (hue(m)) offenders.push(`${relative(ROOT, file)}:${i + 1}  ${m[0]}`);
@@ -68,9 +75,11 @@ for (const file of walk(join(ROOT, "src"))) {
 const css = readFileSync(join(ROOT, "src/app/globals.css"), "utf8");
 if (!css.includes(":-webkit-autofill")) offenders.push("src/app/globals.css  missing a :-webkit-autofill override (browsers paint autofilled fields blue)");
 
+if (!paletteLines) offenders.push("src/app/globals.css  missing the palette:start / palette:end block");
+
 if (offenders.length) {
-  console.error(`Palette check failed: ${offenders.length} colour(s) with hue in src/ (the site is black/grey/white only):\n`);
+  console.error(`Palette check failed: ${offenders.length} colour(s) with hue outside the palette block (the accent hues live only there):\n`);
   for (const o of offenders) console.error(`  ${o}`);
   process.exit(1);
 }
-console.log(`Palette OK: ${scanned} files in src/, every colour literal is a grey.`);
+console.log(`Palette OK: ${scanned} files in src/, every colour literal outside the palette block is a grey.`);

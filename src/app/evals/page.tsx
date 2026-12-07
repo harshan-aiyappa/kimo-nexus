@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import bundled from "@/data/evals/latest.json";
-import type { EvalRun } from "@/lib/evals/score";
+import { loadLatestRun } from "@/lib/evals/latest";
 import { site } from "@/lib/content";
 
 export const metadata: Metadata = {
@@ -9,23 +8,8 @@ export const metadata: Metadata = {
   description: "How the portfolio's AI assistant is tested: a fixed question set scored by rules, run weekly against production.",
 };
 
-// The weekly CI run (.github/workflows/evals.yml) publishes its result to the eval-results branch.
-// Read it at most every 6 hours; if it's missing or unreachable, show the run bundled with the site.
-const LATEST_URL = "https://raw.githubusercontent.com/harshan-aiyappa/kimo-nexus/eval-results/latest.json";
+// Latest weekly CI run, re-read at most every 6 hours (see lib/evals/latest.ts).
 export const revalidate = 21600;
-
-async function loadRun(): Promise<{ run: EvalRun; source: "ci" | "bundled" }> {
-  try {
-    const res = await fetch(LATEST_URL, { next: { revalidate } });
-    if (res.ok) {
-      const run = (await res.json()) as EvalRun;
-      if (run?.summary && Array.isArray(run.results)) return { run, source: "ci" };
-    }
-  } catch {
-    /* fall through to the bundled run */
-  }
-  return { run: bundled as EvalRun, source: "bundled" };
-}
 
 const CATEGORY: Record<string, [string, string]> = {
   facts: ["Facts", "Names the right project, employer, education or contact."],
@@ -38,7 +22,7 @@ const fmtMs = (v: number | null) => (v === null || v === undefined ? "—" : v >
 const short = (m: string) => m.replace(/:free$/, "").split("/").pop();
 
 export default async function EvalsPage() {
-  const { run, source } = await loadRun();
+  const { run, source } = await loadLatestRun();
   const s = run.summary;
   const when = new Date(run.startedAt);
   const date = when.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });

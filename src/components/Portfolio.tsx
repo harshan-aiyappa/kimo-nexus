@@ -14,6 +14,7 @@ import { ProjectModal } from "./ProjectModal";
 import { CommandPalette, type Mode } from "./CommandPalette";
 import { Hero } from "./sections/Hero";
 import { Ticker } from "./sections/Ticker";
+import type { EvalSnapshot } from "@/lib/evals/latest";
 import { About } from "./sections/About";
 import { Services } from "./sections/Services";
 import { Skills } from "./sections/Skills";
@@ -25,7 +26,7 @@ import posthog from "posthog-js";
 
 type PaletteState = { open: boolean; mode: Mode; question?: string };
 
-export function Portfolio() {
+export function Portfolio({ evals }: { evals: EvalSnapshot }) {
   const [modalProject, setModalProject] = useState<Project | null>(null);
   const [palette, setPalette] = useState<PaletteState>({ open: false, mode: "jump" });
   // Lifted out of Work so the assistant can filter the grid.
@@ -106,7 +107,7 @@ export function Portfolio() {
       <main id="main-content" tabIndex={-1} style={{ outline: "none" }}>
         <Hero onScrollTo={scrollToId} onAsk={openAsk} ready={introDone} />
         <Ticker />
-        <About />
+        <About evals={evals} />
         <Work onOpenProject={(project) => {
           captureProjectOpen(project, "work_section");
           setModalProject(project);

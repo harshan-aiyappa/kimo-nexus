@@ -10,6 +10,7 @@ import { ease } from "@/lib/motion";
 import { Reveal } from "../ui/Reveal";
 import { SplitText } from "../ui/SplitText";
 import { Waveform } from "../ui/Waveform";
+import { useOffscreen } from "../ui/useOffscreen";
 import { NumberTicker } from "../ui/NumberTicker";
 import { useMagnetic } from "../ui/useMagnetic";
 import { useLocalTime } from "../ui/useLocalTime";
@@ -18,6 +19,9 @@ export function Hero({ onScrollTo, onAsk, ready = true }: { onScrollTo: (id: str
   const mag = useMagnetic();
   const time = useLocalTime(site.timeZone);
   const ref = useRef<HTMLElement>(null);
+  const cueRef = useRef<HTMLButtonElement>(null);
+  useOffscreen(cueRef);
+  useOffscreen(ref as React.RefObject<HTMLElement | null>, "0px"); // pauses the Ask bar caret once the hero is gone
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
   const imgY = useTransform(scrollYProgress, [0, 1], ["0%", "12%"]);
   const cardClip = useTransform(scrollYProgress, [0, 1], ["inset(0% 0% 0% 0% round 28px)", "inset(6% 4% 10% 4% round 28px)"]);
@@ -82,7 +86,7 @@ export function Hero({ onScrollTo, onAsk, ready = true }: { onScrollTo: (id: str
             transition={{ duration: 1.1, ease: ease.out, delay: 0.2 }}
           >
             <motion.div style={{ position: "absolute", inset: "-6% 0", y: imgY }}>
-              <Image src={site.photo} alt={`Portrait of ${site.name}`} fill priority sizes="(max-width:719px) 92vw, (max-width:1023px) 40vw, 400px" className="kn-portrait" style={{ objectFit: "cover", objectPosition: "50% 28%" }} />
+              <Image src={site.photo} alt={`Portrait of ${site.name}`} fill priority sizes="(max-width:719px) 48px, (max-width:1023px) 40vw, 400px" className="kn-portrait" style={{ objectFit: "cover", objectPosition: "50% 28%" }} />
             </motion.div>
             <div className="kn-portrait-fade" />
           </motion.div>
@@ -109,7 +113,7 @@ export function Hero({ onScrollTo, onAsk, ready = true }: { onScrollTo: (id: str
             <div className="kn-stat-l">{s.label}</div>
           </div>
         ))}
-        <button type="button" className="kn-scrollcue" onClick={() => onScrollTo("#about")} aria-label="Scroll to About">
+        <button ref={cueRef} type="button" className="kn-scrollcue" onClick={() => onScrollTo("#about")} aria-label="Scroll to About">
           <i aria-hidden="true" />
           Scroll <ArrowDownRight size={14} strokeWidth={1.8} aria-hidden="true" />
         </button>

@@ -1,5 +1,6 @@
 import { featuredProjects, projects, type Project } from "@/lib/work";
 import data from "@/lib/repoLanguages.json";
+import { CoverGlyph } from "./CoverGlyph";
 
 type Lang = { name: string; pct: number };
 const repos = data.repos as Record<string, Lang[]>;
@@ -20,10 +21,10 @@ const patternFor = (p: Project) => {
 };
 
 /**
- * Typographic project cover built from real data: title, category, repo path and the repo's
- * actual language breakdown (GitHub API snapshot, scripts/sync-repo-languages.mjs). Replaces
- * generated illustrations as the card visual — nothing here is a picture of something that
- * isn't real.
+ * Project cover built from real data: category, a line drawing of the domain (CoverGlyph), the
+ * repo path and the repo's actual language breakdown (GitHub API snapshot,
+ * scripts/sync-repo-languages.mjs). No title: the card, row and drawer already print it, and a
+ * second copy in display type was the loudest thing on every card.
  */
 export function RepoCover({ project: p, index, compact }: { project: Project; index?: number; compact?: boolean }) {
   const slug = repoSlug(p);
@@ -34,9 +35,12 @@ export function RepoCover({ project: p, index, compact }: { project: Project; in
         <span>{p.category}</span>
         {index !== undefined ? <span className="kn-cover-no">{String(index + 1).padStart(2, "0")}</span> : null}
       </div>
-      <div className="kn-cover-title">{p.title}</div>
+      <CoverGlyph project={p} />
       {langs.length ? (
         <div className="kn-cover-langs">
+          {/* Labelled, because a demo UI can outweigh the core service (a Python pipeline with a
+              TypeScript dashboard reads as "TypeScript"): this is the repo's code, not the stack. */}
+          <div className="kn-cover-cap">Repo languages</div>
           <div className="kn-cover-bar">
             {langs.map((l, i) => (
               <i key={l.name} style={{ width: `${l.pct}%`, background: l.name === "Other" ? "var(--hairline)" : SHADE[Math.min(i, SHADE.length - 1)] }} />

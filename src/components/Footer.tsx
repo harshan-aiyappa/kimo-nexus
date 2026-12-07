@@ -4,10 +4,17 @@ import { ArrowUp } from "lucide-react";
 import { footer, site } from "@/lib/content";
 import { scrollToId } from "@/lib/scroll";
 import { useLocalTime } from "./ui/useLocalTime";
+import DecryptedText from "./reactbits/DecryptedText";
+
+// The name resolves out of static as the footer comes into view, the way a signal locks on;
+// afterwards, letters under the cursor break back into noise. Light shade blocks only (solid ones
+// read as slabs), clipped to each letter's box in CSS so the static fills the letter's footprint. Decorative: the
+// name is in the meta row above, so the wordmark stays aria-hidden.
+const NOISE = "░▒";
 
 const YEAR = new Date().getFullYear();
 
-/** Meta row + an outlined wordmark that bleeds off the bottom edge. */
+/** Meta row + a wordmark that bleeds off the bottom edge and decodes from the signal motif. */
 export function Footer() {
   const time = useLocalTime(site.timeZone);
   return (
@@ -27,7 +34,17 @@ export function Footer() {
         </div>
       </div>
       <span className="kn-wordmark" aria-hidden="true">
-        Harshan
+        <DecryptedText
+          text="Harshan"
+          animateOn="inViewHover"
+          sequential
+          revealDirection="center"
+          speed={70}
+          maxIterations={14}
+          characters={NOISE}
+          hoverRadius={220}
+          encryptedClassName="kn-wordmark-enc"
+        />
       </span>
     </footer>
   );

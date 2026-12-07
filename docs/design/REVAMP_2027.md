@@ -28,7 +28,7 @@ people who **use** it. Each one has a brief and a veto.
 
 | Persona | Owns | Calls made |
 |---|---|---|
-| **Art director** (Awwwards, Godly, CSS Design Awards) | Identity, type, colour | Grotesk + italic serif pairing (Geist / Instrument Serif / Geist Mono). Palette "Mono": black, grey and white only (see Tokens; replaced "Parrot" green on 2026-12-02, [ADR 0001](../decisions/0001-monochrome-palette.md)). A giant faded wordmark closes the page. |
+| **Art director** (Awwwards, Godly, CSS Design Awards) | Identity, type, colour | Grotesk + italic serif pairing (Schibsted Grotesk / Instrument Serif / Geist Mono; Geist sans replaced 2026-12-07). Palette "Mono": black, grey and white only (see Tokens; replaced "Parrot" green on 2026-12-02, [ADR 0001](../decisions/0001-monochrome-palette.md)). A giant faded wordmark closes the page. |
 | **Motion designer** (Codrops, Awwwards SOTD) | Signature motion, rhythm | Five signatures only: line-mask headline reveal, scroll-pinned horizontal gallery, cursor-following preview on the archive list, scroll-linked timeline fill, magnetic CTAs. Everything else is a 0.7s fade-up. A custom cursor on fine pointers only. |
 | **UX / IA strategist** (Mobbin, One Page Love) | Flow, scan path, nav | Drop the sidebar. One floating "island" nav carries the monogram + scroll-progress ring, section links, Ask and the theme switch. Featured work moves up to straight after About. The 10-second scan has to answer: who, what, proof, how to contact. |
 | **Layout / product designer** (BentoGrids, Land-book, Dribbble, Behance) | Section composition | About becomes a bento (statement, portrait, stats, "now", local time, résumé, education). Services become an editorial numbered index. Work splits into a featured *gallery* plus a dense *archive* table. Each section gets a distinct shape. |
@@ -64,6 +64,20 @@ Island nav (fixed, centred): [HA ◔progress] Work · About · Experience · Con
 
 Work moves ahead of Services because the user personas came for proof, not a service menu.
 
+**Project detail (2026-12-07).** The six featured repos open a right-hand case-study drawer (a
+full-screen sheet on phones): problem, data flow, three decisions with the alternative each beat,
+what happens when it breaks, design parameters, stack, GitHub and the architecture doc. Content is
+condensed from each repo's README, `docs/ARCHITECTURE.md` and `docs/FAILURE_SCENARIOS.md`
+(`src/lib/caseStudies.ts`). The READMEs' headline numbers ("<200 ms", "1 ms", "99%", "zero data
+loss") were never benchmarked, so they stay out; config values that are facts of the design (a TTL,
+a beam size, a CPU threshold) stay in, and the drawer says these are design notes, not production
+measurements. Every other project keeps the compact card.
+
+**About bento (2026-12-07).** Statement, Now (2 columns; 2×2 from 1100px), two counts, the Ask AI
+eval tile, local time, education, résumé. The eval tile shows the latest weekly CI result (pass
+rate, n/N, run date) and links to `/evals`; it replaced "tools in the stack", which proved nothing.
+On phones the two counts sit side by side.
+
 ## Tokens
 
 ### Colour: "Mono"
@@ -85,30 +99,58 @@ Without hue, each job colour used to do moves to something else:
 | Rhythm | — | the Services band inverts to the opposite theme: the page's one big contrast moment |
 
 Dark mode stops at `#0a0a0a` / `#ededed`, not pure black and white, to avoid halation on OLED
-phones. "Accent" survives as a role name in the code and resolves to ink.
+phones.
+
+### Accent: one hue on top of Mono (2026-12-03, [ADR 0003](../decisions/0003-accent-palettes.md))
+
+Surfaces, text and lines stay grey. The accent role (filled pills, indices, the drawn
+underline, live dots, the signal field) takes one hue, picked by `<html data-palette>`:
+
+| Palette | Light (`--hue-l`) | Dark (`--hue-d`) | Worst contrast, light / dark |
+|---|---|---|---|
+| mono | `#0a0a0a` | `#ededed` | 16.6 / 14.6 |
+| **oxblood** (default) | `#8c1d2f` | `#e8647c` | 7.6 / 5.3 |
+| plum | `#73296f` | `#df93d8` | 7.7 / 7.6 |
+| ultraviolet | `#5a3fd4` | `#a99bff` | 5.7 / 7.2 |
+| redline | `#c41230` | `#ff6b6b` | 5.1 / 6.1 |
+| parrot | `#137035` | `#4fd67a` | 5.2 / 9.1 |
+
+"Worst" is against surface-2, the darkest light surface and lightest dark one. Text on a filled
+accent is white in light mode and `#0a0a0a` in dark. The inverted band uses the opposite
+theme's value. `PALETTE` in `src/app/layout.tsx` sets the default; `?palette=<name>` previews
+another for the tab's session. `check:palette` allows hue only between the `palette:start` and
+`palette:end` markers in `globals.css`.
 
 | Token | Light | Dark | Contrast vs canvas (light / dark) |
 |---|---|---|---|
 | canvas | `#f4f4f4` | `#0a0a0a` | — |
 | surface / surface-2 | `#ffffff` / `#ebebeb` | `#141414` / `#1c1c1c` | — |
-| ink (= accent) | `#0a0a0a` | `#ededed` | 18.0 / 16.9 |
+| ink | `#0a0a0a` | `#ededed` | 18.0 / 16.9 |
 | ink-2 | `#2e2e2e` | `#c4c4c4` | 12.3 / 11.4 |
 | muted (also field and ghost-button borders) | `#666666` | `#8c8c8c` | 5.2 / 5.9 |
 | hairline (decorative only) | `#dcdcdc` | `#262626` | 1.25 / 1.31 |
-| accent-ink on accent | `#ffffff` on ink | `#0a0a0a` on ink | 19.8 / 16.9 |
+| accent-ink on accent | `#ffffff` | `#0a0a0a` | see Accent table |
 
 ### Type, shape, glass
 
-- **Type:** Geist (display + body), Instrument Serif italic (one accent word per headline),
+- **Type:** Schibsted Grotesk (display + body; its serifed capital I keeps "AI" from reading as "Al"), Instrument Serif italic (one accent word per headline),
   Geist Mono (labels). Hero `clamp(3rem, min(7.4vw, 13vh), 8.2rem)`, section `clamp(2.2rem, 5.2vw, 4.6rem)`.
 - **Shape:** 28px panel radius and 999px pills. Surfaces use a 1px hairline plus an inner
   highlight in place of a drop shadow.
 - **Glass:** only the island nav, the Ask bar and the hero chip use `backdrop-filter`.
 - **Portrait:** black-and-white (it stays greyscale on hover; hover adds contrast), a 1px
-  ink-to-grey frame on the hero card, a face-centred crop, and a ring avatar beside the name on phones. On tablets the portrait sits beside the headline.
-- **Project covers:** typographic spec sheets built from real data (title plus the repo's GitHub
-  language breakdown, `scripts/sync-repo-languages.mjs`). The repos' own images are
-  AI-generated illustrations, so they are not shown as proof of work.
+  ink-to-grey frame on the hero card, a face-centred crop. One face per screen size
+  (persona panel 2026-12-07, 57/70 vs 32 for the old two-photo layout): the hero card from 720px,
+  the 44px ring avatar beside the name on phones (the card is hidden there, so phones fetch
+  ~6 KB of portrait instead of ~99 KB). About has no photo tile.
+- **Project covers:** built from real data: category, the repo's GitHub language breakdown
+  (`scripts/sync-repo-languages.mjs`) and a small line drawing of the domain (`CoverGlyph.tsx`:
+  VAD-gated waveform or scope trace for voice, agent graph or model router for AI, event log or
+  node ring for distributed, record lanes with a quarantined record or drifted distribution for
+  data, layered gate or rate-limit grid for infra). Two drawings per domain alternate in archive
+  order, details seeded from the project id. No title on the cover: the card, row and drawer
+  already print it. The repos' own images are AI-generated illustrations, so they are not shown
+  as proof of work.
 - **Mobile-first:** base styles are single-column phone layouts, and `min-width` breakpoints
   add tablet (720/900) and desktop (1024/1100). Pinning, the cursor and hover previews switch
   on only for `(min-width:1024px) and (hover:hover) and (pointer:fine)`.
@@ -129,6 +171,18 @@ phones. "Accent" survives as a role name in the code and resolves to ink.
 | Scroll-filled timeline | Experience | Line drawn fully |
 | Magnetic CTAs + custom cursor | Buttons, cards | Off |
 | Marquees | Stack ticker, peers | Static wrap / grid |
+| Signal field | Hero background: five accent sine lines drift sideways and breathe; they swell and quicken while Ask AI streams an answer (`html[data-ask-busy]`) | Still lines |
+| Lit grid | Hero grid picks up the accent in a 220px circle under a fine pointer (CSS variables written once per pointer move, no running loop) | Off |
+| Wordmark decode | Footer "Harshan" scrambles out of `░▒` static from the centre when it scrolls in, and re-scrambles letters near the pointer (React Bits `DecryptedText`, MIT + Commons Clause, attribution in the file) | Plain text |
+
+The hero background pauses (`animation-play-state`) once it leaves the viewport. So do the
+marquees, waveform, caret and scroll cue (`useOffscreen` sets `data-offscreen`), and the Lenis
+loop sleeps after 20 idle frames: mid-page idle does no style or layout work.
+
+Dialogs (⌘K palette, project card, case-study drawer) share `useDialog`: focus moves in on open,
+Tab cycles inside, Escape closes from anywhere in the document, focus returns to the opener.
+On phones the palette hugs the top edge, because the keyboard overlays the lower half (a bottom
+sheet would put the input under it).
 
 Easing `cubic-bezier(.22,1,.36,1)` for enter. Stagger 60–90ms. Only `transform`, `opacity` and
 `clip-path` are animated.
@@ -147,3 +201,8 @@ Easing `cubic-bezier(.22,1,.36,1)` for enter. Stagger 60–90ms. Only `transform
 - Gap verification (14 checks): no retracted claims, years consistent, résumé byte-identical, every Stack tool traced, all repo links public, metadata, no keys in bundles.
 - E2E suite (43 checks: nav, palette, Ask, archive, gallery, modal, theme, form, mobile,
   reduced motion, axe WCAG 2.2 AA in both themes): all pass.
+- `npm run verify:ui -- <baseUrl>` (`scripts/verify-ui.mjs`, 55 checks, all pass 2026-12-07): axe in both themes, accent-only hue scan,
+  overflow at 11 widths, every palette × theme for contrast, dialogs (focus trap, Escape, focus
+  return), ⌘K search by stack term, gallery keyboard focus, nav over the inverted band, idle
+  work (no style/layout mid-page), case-study drawers (every section present, no unbenchmarked
+  README numbers), eval tile, phone layout: all pass.

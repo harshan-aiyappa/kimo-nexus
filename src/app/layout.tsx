@@ -1,13 +1,14 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
+import { Schibsted_Grotesk, Geist_Mono, Instrument_Serif } from "next/font/google";
 import "./globals.css";
 import SmoothScroll from "@/components/SmoothScroll";
 import { Providers } from "./providers";
 import { site, socials } from "@/lib/content";
 
-// 2027 type system: one variable grotesk for display + UI, an italic serif for the single
-// accent word per headline, and a mono for labels. See docs/design/REVAMP_2027.md.
-const sans = Geist({ subsets: ["latin"], variable: "--fb", display: "swap" });
+// 2027 type system: Schibsted Grotesk (variable 400–900) for display + UI, Instrument Serif italic
+// for the single accent word per headline, Geist Mono for labels. Schibsted over Geist because its
+// serifed capital I keeps "AI" from reading as "Al" (persona panel 55/70 vs 50). See docs/design/REVAMP_2027.md.
+const sans = Schibsted_Grotesk({ subsets: ["latin"], variable: "--fb", display: "swap" });
 const serif = Instrument_Serif({ subsets: ["latin"], weight: "400", style: ["normal", "italic"], variable: "--fs", display: "swap" });
 const mono = Geist_Mono({ subsets: ["latin"], variable: "--fm", display: "swap" });
 
@@ -63,16 +64,23 @@ const jsonLd = {
 
 // No-FOUC theme boot: set html.dark before paint (default dark).
 const themeBoot = `(function(){try{var s=localStorage.getItem('kn-theme');var d=s?s==='dark':true;document.documentElement.classList.toggle('dark',d);}catch(e){document.documentElement.classList.add('dark');}})();`;
+// Accent palette (globals.css palette layer, ADR 0003). PALETTE is what visitors get;
+// ?palette=<name> previews another for the rest of the tab's session (try one on a preview
+// deployment before changing the default). Unknown names are ignored.
+const PALETTE = "oxblood";
+const PALETTES = ["mono", "oxblood", "plum", "ultraviolet", "redline", "parrot"];
+const paletteBoot = `(function(){try{var ok=${JSON.stringify(PALETTES)};var q=new URLSearchParams(location.search).get('palette');if(q&&ok.indexOf(q)>-1)sessionStorage.setItem('kn-palette',q);var p=sessionStorage.getItem('kn-palette');if(p&&ok.indexOf(p)>-1)document.documentElement.setAttribute('data-palette',p);}catch(e){}})();`;
 // Intro boot: repeat visits in a session and reduced-motion users never paint the intro
 // overlay at all (it's server-rendered so first visits don't flash the page underneath).
 const introBoot = `(function(){try{if(sessionStorage.getItem('kn-intro')==='1'||matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.setAttribute('data-intro','skip');}catch(e){}})();`;
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" data-palette={PALETTE} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeBoot }} />
         <script dangerouslySetInnerHTML={{ __html: introBoot }} />
+        <script dangerouslySetInnerHTML={{ __html: paletteBoot }} />
         {/* Without JS the intro could never lift, so it must never show. */}
         <noscript>
           <style>{`.kn-intro{display:none!important}.kn-min{transform:none!important}`}</style>

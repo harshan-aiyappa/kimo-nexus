@@ -51,3 +51,6 @@ next-env.d.ts
 # Playwright
 /test-results/
 /playwright-report/
+
+# UI verification screenshots (scripts/verify-ui.mjs)
+.verify-ui/
