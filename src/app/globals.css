@@ -603,6 +603,10 @@ textarea.kn-field { resize: vertical; min-height: 110px; }
 .kn-footer-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px 24px; font-size: 13px; color: var(--muted); }
 .kn-footer-row button { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; color: var(--ink); background: transparent; border: 1px solid var(--hairline); border-radius: 999px; padding: 8px 15px; min-height: 44px; cursor: pointer; }
 .kn-wordmark { display: block; margin: clamp(24px, 4vw, 48px) 0 -0.16em; font-family: var(--fd); font-weight: 600; font-size: clamp(4rem, 19.5vw, 19rem); line-height: .82; letter-spacing: -.075em; text-align: center; user-select: none; white-space: nowrap; background: linear-gradient(180deg, color-mix(in srgb, var(--ink) 14%, transparent), transparent 85%), var(--grad); background-blend-mode: normal; -webkit-background-clip: text; background-clip: text; color: transparent; opacity: .22; }
+/* Glyphs mid-decode: the wordmark's transparent, gradient-clipped text would hide them, so they
+   paint in the accent, clipped to the letter's own box (the shade glyphs come from a fallback font
+   with a taller cell), and settle into the faded wordmark as each letter locks. */
+.kn-wordmark-enc { color: var(--accent); -webkit-text-fill-color: var(--accent); overflow: clip; vertical-align: top; }
 
 /* ================================================================
    Modal / palette / assistant
