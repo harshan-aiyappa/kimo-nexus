@@ -1,9 +1,12 @@
 import { PostHog } from "posthog-node";
+import type { Caller } from "@/lib/assistant/caller";
 
 type AiGeneration = {
   distinctId: string | null;
   traceId: string;
   sessionId: string | null;
+  /** Who asked: site visitor, script/API, eval run or opted-out browser (src/lib/assistant/caller.ts). */
+  caller: Caller;
   model: string;
   /** The visitor's question only, already redacted. Never the system prompt or knowledge. */
   question: string;
@@ -57,6 +60,8 @@ function getPostHogClient(): PostHog | null {
 /** Sends completed OpenRouter generations without allowing analytics failures to affect the response. */
 export async function captureAiGeneration(generation: AiGeneration) {
   try {
+    // An opted-out browser has said no to analytics; honour it on the server too.
+    if (generation.caller === "opted_out") return;
     const posthog = getPostHogClient();
     if (!posthog) return;
 
@@ -68,6 +73,7 @@ export async function captureAiGeneration(generation: AiGeneration) {
       properties: {
         $ai_trace_id: generation.traceId,
         $ai_session_id: generation.sessionId,
+        caller: generation.caller,
         $ai_model: generation.model,
         $ai_provider: "openrouter",
         $ai_input: [{ role: "user", content: generation.question }],

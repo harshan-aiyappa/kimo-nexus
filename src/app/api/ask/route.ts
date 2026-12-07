@@ -14,6 +14,7 @@ import {
 } from "@/lib/assistant/prompt";
 import { clientIp, refund, remainingToday, take } from "@/lib/assistant/ratelimit";
 import { captureAiGeneration } from "@/lib/posthog-ai";
+import { callerOf, type Caller } from "@/lib/assistant/caller";
 import { redact } from "@/lib/assistant/redact";
 import { echoesInjectedText, misattributedProjects, stripSourceTalk } from "@/lib/assistant/guards";
 import { IDLE, STREAM_IDLE_MS, readOrIdle } from "@/lib/assistant/idle";
@@ -114,7 +115,7 @@ function streamResponse(pump: (send: (f: Frame) => void) => Promise<void>) {
 }
 
 /** Serves the deterministic answer. Never fails, needs no network, costs nothing. */
-function serveLocal(question: string, note: string | undefined, started: number) {
+function serveLocal(question: string, note: string | undefined, started: number, caller: Caller) {
   const { text, projectIds, action } = localAnswer(question);
   return streamResponse(async (send) => {
     send({ t: "meta", mode: "local", model: null, remaining: remainingToday() });
@@ -123,6 +124,7 @@ function serveLocal(question: string, note: string | undefined, started: number)
     emitPostHogLog("assistant_local_response_served", {
       response_mode: "local",
       latency_ms: Date.now() - started,
+      caller,
     });
     schedulePostHogLogFlush();
   });
@@ -161,15 +163,17 @@ export async function POST(req: Request) {
     typeof body.aiSessionId === "string" && /^[A-Za-z0-9_~.@()!'|:-]{1,128}$/.test(body.aiSessionId)
       ? body.aiSessionId
       : null;
+  // Labels every event and log line this request produces, so insights can drop non-visitors.
+  const caller = callerOf({ aiSessionId, posthogDistinctId, analyticsOptOut: body.analyticsOptOut === true });
 
   const key = process.env.OPENROUTER_API_KEY?.trim();
-  if (!key) return serveLocal(question, "Answered instantly from this page's own data.", started);
+  if (!key) return serveLocal(question, "Answered instantly from this page's own data.", started, caller);
 
   const verdict = await take(clientIp(req));
   if (!verdict.ok && verdict.reason === "throttled") {
     return json({ ok: false, throttled: true, retryAfterSec: verdict.retryAfterSec, error: `One moment — try again in ${verdict.retryAfterSec}s.` }, 429);
   }
-  if (!verdict.ok) return serveLocal(question, "Answered from this page's own data (today's AI budget is used up).", started);
+  if (!verdict.ok) return serveLocal(question, "Answered from this page's own data (today's AI budget is used up).", started, caller);
 
   const model = DEFAULT_MODEL;
   const traceId = crypto.randomUUID();
@@ -215,14 +219,14 @@ export async function POST(req: Request) {
   } catch (err) {
     console.error("[ask] provider unreachable:", err);
     await refund();
-    return serveLocal(question, "Answered from this page's own data (the AI model didn't respond).", started);
+    return serveLocal(question, "Answered from this page's own data (the AI model didn't respond).", started, caller);
   }
 
   // 401 bad key · 402 out of credit · 429 provider rate limit · 404 model retired.
   if (!res.ok || !res.body) {
     console.error("[ask] provider rejected:", res.status, await res.text().catch(() => ""));
     await refund();
-    return serveLocal(question, "Answered from this page's own data (the AI model is unavailable).", started);
+    return serveLocal(question, "Answered from this page's own data (the AI model is unavailable).", started, caller);
   }
 
   const remaining = verdict.remaining;
@@ -320,6 +324,7 @@ export async function POST(req: Request) {
       distinctId: posthogDistinctId,
       traceId,
       sessionId: aiSessionId,
+      caller,
       model: servedBy ?? model,
       question: safeQuestion,
       output: acc,
@@ -354,6 +359,7 @@ export async function POST(req: Request) {
         latency_ms: Date.now() - started,
         fallback_reason: fallbackReason,
         reasoning_chars: reasoningChars,
+        caller,
         ...(servedBy ? { model: servedBy } : {}),
       });
       schedulePostHogLogFlush();
@@ -375,7 +381,7 @@ export async function POST(req: Request) {
         fallbackReason: `guard:${guard}`,
       });
       after(() => captureAiGeneration({ ...generation, error: `guard:${guard}${misattributed.length ? ` (${misattributed.join(", ")})` : ""}` }));
-      emitPostHogLog("assistant_guard_tripped", { guard, latency_ms: Date.now() - started, ...(misattributed.length ? { projects: misattributed.join(", ") } : {}) });
+      emitPostHogLog("assistant_guard_tripped", { guard, latency_ms: Date.now() - started, caller, ...(misattributed.length ? { projects: misattributed.join(", ") } : {}) });
       schedulePostHogLogFlush();
       return;
     }
@@ -388,7 +394,7 @@ export async function POST(req: Request) {
       const v = cleaned.length >= 30 ? cleaned : `I can only answer questions about Harshan's work. For anything else, email ${site.email}.`;
       send({ t: "replace", v });
       guardNote = "A sentence about the assistant's own instructions was removed by a rule.";
-      emitPostHogLog("assistant_guard_tripped", { guard: "source", latency_ms: Date.now() - started });
+      emitPostHogLog("assistant_guard_tripped", { guard: "source", latency_ms: Date.now() - started, caller });
     }
 
     send({ t: "done", mode: "llm", action: validateAction(action), projectIds: citedProjects(cleaned ?? text), ms: Date.now() - started, tokens, model: servedBy ?? model, traceId,
@@ -404,6 +410,7 @@ export async function POST(req: Request) {
     emitPostHogLog("assistant_response_completed", {
       response_mode: "llm",
       latency_ms: Date.now() - started,
+      caller,
       ...(tokens !== undefined ? { output_tokens: tokens } : {}),
     });
     schedulePostHogLogFlush();
