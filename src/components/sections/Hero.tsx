@@ -2,19 +2,30 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { Fragment, useRef } from "react";
+import { Fragment, useRef, type CSSProperties, type ReactNode } from "react";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { ArrowDownRight, ArrowRight, Download, MapPin } from "lucide-react";
 import { about, hero, proofPages, site } from "@/lib/content";
 import { AskBar } from "../ui/AskBar";
 import { ease } from "@/lib/motion";
-import { Reveal } from "../ui/Reveal";
 import { SplitText } from "../ui/SplitText";
 import { Waveform } from "../ui/Waveform";
 import { useOffscreen } from "../ui/useOffscreen";
 import { NumberTicker } from "../ui/NumberTicker";
 import { useMagnetic } from "../ui/useMagnetic";
 import { useLocalTime } from "../ui/useLocalTime";
+
+/**
+ * Hero entrance: a CSS animation (globals.css .kn-rise) rather than a framer Reveal, so the
+ * copy is in the first paint instead of waiting for hydration. Held until the intro lifts.
+ */
+function Rise({ className, delay = 0, children }: { className?: string; delay?: number; children: ReactNode }) {
+  return (
+    <div className={className ? `kn-rise ${className}` : "kn-rise"} style={{ "--rise-delay": `${delay}s` } as CSSProperties}>
+      {children}
+    </div>
+  );
+}
 
 export function Hero({ onScrollTo, onAsk, ready = true }: { onScrollTo: (id: string) => void; onAsk: (question?: string) => void; ready?: boolean }) {
   const mag = useMagnetic();
@@ -30,11 +41,11 @@ export function Hero({ onScrollTo, onAsk, ready = true }: { onScrollTo: (id: str
   return (
     <section id="hero" ref={ref} className="kn-hero kn-wrap" aria-labelledby="kn-hero-title">
       {/* Identity first (recruiter persona): name + role read before the headline. */}
-      <Reveal className="kn-hero-meta" play={ready}>
+      <Rise className="kn-hero-meta">
         <p className="kn-hero-id" style={{ alignItems: "center" }}>
           {/* Phones: the face shows up in the first glance, beside the name. */}
           <span className="kn-hero-avatar" aria-hidden="true">
-            <Image src={site.photo} alt="" width={40} height={40} sizes="40px" loading="eager" />
+            <Image src={site.photo} alt="" width={40} height={40} sizes="40px" loading="lazy" />
           </span>
           <strong>{site.name}</strong>
           <span>{hero.eyebrow}</span>
@@ -52,21 +63,21 @@ export function Hero({ onScrollTo, onAsk, ready = true }: { onScrollTo: (id: str
             <strong>{time ?? "--:--"}</strong> IST · local time
           </span>
         </span>
-      </Reveal>
+      </Rise>
 
       <div className="kn-hero-grid">
         <div>
-          <SplitText as="h1" id="kn-hero-title" lines={hero.lines} className="kn-h1" play={ready} />
-          <Reveal play={ready} delay={0.35}>
+          <SplitText as="h1" id="kn-hero-title" lines={hero.lines} className="kn-h1" />
+          <Rise delay={0.35}>
             <p className="kn-hero-lead">{hero.lead}</p>
-          </Reveal>
+          </Rise>
 
           {/* AI-native entry: the assistant is the hero's primary interaction. */}
-          <Reveal play={ready} delay={0.45}>
+          <Rise delay={0.45}>
             <AskBar onAsk={onAsk} />
-          </Reveal>
+          </Rise>
 
-          <Reveal className="kn-hero-ctas" play={ready} delay={0.55}>
+          <Rise className="kn-hero-ctas" delay={0.55}>
             <button type="button" className="kn-btn kn-btn--accent" onClick={() => onScrollTo("#work")} {...mag}>
               {hero.primaryCta.label} <ArrowRight size={17} strokeWidth={2} className="kn-arrow" />
             </button>
@@ -90,7 +101,7 @@ export function Hero({ onScrollTo, onAsk, ready = true }: { onScrollTo: (id: str
                 ))}
               </span>
             </p>
-          </Reveal>
+          </Rise>
         </div>
 
         {/* The "Now" tag lives outside the clipped photo so it never covers the face:
@@ -108,7 +119,7 @@ export function Hero({ onScrollTo, onAsk, ready = true }: { onScrollTo: (id: str
             </motion.div>
             <div className="kn-portrait-fade" />
           </motion.div>
-          <Reveal className="kn-now" play={ready} delay={0.8}>
+          <Rise className="kn-now" delay={0.8}>
             {/* 9 bars × 2px min + 8 gaps × 3px = 42px, so it fits its 46px box and never runs into the text */}
             <Waveform bars={9} style={{ height: 24, width: 46, flexShrink: 0, overflow: "hidden" }} />
             <p>
@@ -117,11 +128,11 @@ export function Hero({ onScrollTo, onAsk, ready = true }: { onScrollTo: (id: str
               </small>
               {about.note.split(".")[0].replace(/^Currently /, "").replace(/^./, (c) => c.toUpperCase())}
             </p>
-          </Reveal>
+          </Rise>
         </div>
       </div>
 
-      <Reveal className="kn-hero-foot" play={ready} delay={0.65}>
+      <Rise className="kn-hero-foot" delay={0.65}>
         {hero.stats.map((s) => (
           <div key={s.label}>
             <div className="kn-stat-n">
@@ -135,7 +146,7 @@ export function Hero({ onScrollTo, onAsk, ready = true }: { onScrollTo: (id: str
           <i aria-hidden="true" />
           Scroll <ArrowDownRight size={14} strokeWidth={1.8} aria-hidden="true" />
         </button>
-      </Reveal>
+      </Rise>
     </section>
   );
 }

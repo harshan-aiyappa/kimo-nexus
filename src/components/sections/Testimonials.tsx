@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Pause, Play } from "lucide-react";
+import { ArrowUpRight, Pause, Play } from "lucide-react";
 import { testimonials } from "@/lib/content";
 import { SectionHead } from "../ui/SectionHead";
 import { Marquee } from "../ui/Marquee";
@@ -17,6 +17,7 @@ function Quote({ t }: { t: T }) {
         <span style={{ minWidth: 0 }}>
           <span className="kn-quote-name">{t.name}</span>
           <span className="kn-quote-role">{t.role}</span>
+          {"relation" in t ? <span className="kn-quote-rel">{t.relation}</span> : null}
         </span>
       </figcaption>
     </figure>
@@ -56,6 +57,11 @@ export function Testimonials() {
           </Marquee>
         ))}
       </div>
+      <p className="kn-wrap kn-peers-src">
+        <a href={testimonials.linkedin} target="_blank" rel="noopener noreferrer">
+          Read the recommendations on LinkedIn <ArrowUpRight size={14} strokeWidth={1.8} aria-hidden="true" />
+        </a>
+      </p>
     </section>
   );
 }

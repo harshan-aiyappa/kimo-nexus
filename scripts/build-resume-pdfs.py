@@ -58,8 +58,10 @@ FACTS = [
 ]
 
 # Strings that must NEVER reach a recruiter: superseded facts, working notes, and
-# UI chrome that belongs to the HTML page rather than the document.
-LEAKS = ["benchmarked before quoting", "~4.5", "45+", "Download PDF", "Theme"]
+# UI chrome that belongs to the HTML page rather than the document. "Kubernetes" was
+# listed with no project behind it (removed 2026-12-07); take it off this list only
+# when there is real work to point at.
+LEAKS = ["benchmarked before quoting", "~4.5", "45+", "Download PDF", "Theme", "Kubernetes"]
 
 SECTIONS = ["SUMMARY", "EXPERIENCE", "SKILLS", "EDUCATION", "PROJECTS"]
 

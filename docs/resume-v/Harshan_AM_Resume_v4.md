@@ -123,7 +123,7 @@ Faster-Whisper; fully air-gapped.
 
 **Vector Stores:** Chroma, pgvector (Production) · Qdrant, Weaviate, Pinecone (Familiar)
 
-**DevOps & Cloud:** Docker, CI/CD (GitHub Actions), Turborepo/pnpm, AWS, Azure, Vercel, Kubernetes, Linux
+**DevOps & Cloud:** Docker, CI/CD (GitHub Actions), Turborepo/pnpm, AWS, Azure, Vercel, Linux
 
 **Observability & Auth:** Grafana, Prometheus, OpenTelemetry, LangFuse · Keycloak, JWT, OAuth, RBAC
 

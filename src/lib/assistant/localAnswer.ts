@@ -27,6 +27,16 @@ const tokenize = (q: string): string[] =>
     .map((t) => t.replace(/^[-.]+|[-.]+$/g, ""))
     .filter((t) => t.length > 1 && !STOP.has(t));
 
+/**
+ * Words visitors use that the project data spells another way. "Android apps?" should
+ * find the React Native work, and "function calling" the agent with tool use.
+ */
+const ALIASES: [RegExp, string[]][] = [
+  [/\b(android|ios|iphone|mobile apps?|app store|play store)\b/, ["react native", "mobile"]],
+  [/\b(function|tool)[- ]calling\b/, ["tool"]],
+];
+const aliasTokens = (q: string): string[] => ALIASES.flatMap(([re, add]) => (re.test(q) ? add : []));
+
 /** Substring match, but only on a word boundary — so "go" doesn't match "Django". */
 const hits = (haystack: string, token: string): boolean => {
   const i = haystack.indexOf(token);
@@ -78,11 +88,28 @@ function thirdPersonSummary(): string {
   return `${site.name} is a ${site.role} in ${site.location.split(" · ")[0]} — around ${yrs.value} years shipping, ${platforms.value}${platforms.suffix} ${platforms.label.toLowerCase()}, ${mentored.value}${mentored.suffix} ${mentored.label.toLowerCase()}. ${about.note}`;
 }
 
-const any = (q: string, words: string[]): boolean => words.some((w) => q.includes(w));
+/**
+ * Intent phrases match whole words only. Plain `includes` fired "roi" inside "android",
+ * "call" inside "specifically" and "based" inside "LLM-based" (persona review, round 3).
+ * A phrase may take a plural "s"; a trailing "*" marks a stem ("relocat*" → relocating).
+ * A hyphen on the left counts as part of the word, so "LLM-based" isn't "based".
+ */
+const phraseCache = new Map<string, RegExp>();
+const phraseRe = (w: string): RegExp => {
+  let re = phraseCache.get(w);
+  if (!re) {
+    const stem = w.endsWith("*");
+    const body = (stem ? w.slice(0, -1) : w).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    re = new RegExp(`(?<![\\p{L}\\p{N}-])${body}${stem ? "" : "s?(?![\\p{L}\\p{N}])"}`, "u");
+    phraseCache.set(w, re);
+  }
+  return re;
+};
+const any = (q: string, words: string[]): boolean => words.some((w) => phraseRe(w).test(q));
 
 export function localAnswer(question: string): LocalAnswer {
   const q = question.toLowerCase();
-  const tokens = tokenize(question);
+  const tokens = [...tokenize(question), ...aliasTokens(q)];
   const current = experience.items.find((e) => e.current);
 
   // Rank first: "what's his experience with Kafka?" is a Kafka question, and a
@@ -97,7 +124,7 @@ export function localAnswer(question: string): LocalAnswer {
   // --- Intent shortcuts. These two win outright: their trigger words appear
   //     nowhere in the project data, so they can't be shadowing a real match. ---
   // Freelance before generic contact: "can I hire him for a project?" is a project enquiry.
-  if (any(q, ["freelance", "freelancing", "contract work", "contractor", "consult", "side project", "outsourc", "build an app", "build a website", "build us", "build me", "for my company", "for my startup", "for our company", "take on projects", "client project", "agency"])) {
+  if (any(q, ["freelanc*", "contract work", "contractor", "consult*", "side project", "outsourc*", "build an app", "build a website", "build us", "build me", "for my company", "for my startup", "for our company", "take on projects", "client project", "agency", "agencies"])) {
     const offers = services.hire.offers.map((o) => (o.title.startsWith("AI") ? o.title : o.title.toLowerCase()));
     return {
       text: `Yes. He takes on freelance and client projects: ${list(offers)}. Bring the requirement: he'll talk it through over coffee or a call, propose a solution, then build it. Email ${site.email} to start.`,
@@ -124,21 +151,21 @@ export function localAnswer(question: string): LocalAnswer {
 
   // Education and location: their trigger words appear nowhere in the project data either.
   // Both were gaps the eval set found (evals/ask-cases.json: education, location).
-  if (any(q, ["study", "studied", "education", "degree", "college", "university", "qualification", "mca", "graduate"])) {
+  if (any(q, ["study", "studies", "studied", "education", "degree", "college", "university", "qualification", "mca", "graduat*"])) {
     const edu = experience.items.find((i) => /\b(MCA|BCA|B\.?Tech|M\.?Tech|Master|Bachelor)\b/i.test(i.role));
     if (edu) {
       return { text: `${edu.role} from ${edu.org} (${edu.period}). ${edu.desc.split(". ")[0]}.`, projectIds: [], action: { kind: "scroll_to", value: "experience" } };
     }
   }
 
-  if (any(q, ["based", "location", "located", "where is he", "where does he live", "city", "relocat", "remote", "time zone", "timezone"])) {
+  if (any(q, ["based", "location", "located", "where is he", "where does he live", "city", "relocat*", "remote", "time zone", "timezone"])) {
     return { text: `He's based in ${site.location.replace(/ · Remote$/, "")}, and open to remote work. Email ${site.email} to talk about location.`, projectIds: [], action: { kind: "scroll_to", value: "contact" } };
   }
 
   // Production / metrics questions. The site publishes no production figures, so say
   // that first. Answering with the closest side projects and no caveat passed them off
   // as production proof (persona review, 2026-12-07). Matches still come back, labelled.
-  if (any(q, ["production", "in prod", "metric", "numbers", "kpi", "benchmark", "measured", "measurement", "impact", "outcome", "revenue", "roi", "uptime", "how many users", "real users", "at scale"])) {
+  if (any(q, ["production", "in prod", "numbers", "kpi", "benchmark", "measured", "measurement", "impact", "outcome", "revenue", "roi", "uptime", "how many users", "real users", "at scale"])) {
     const remit = current ? current.desc.split(". ")[0].replace(/^./, (c) => c.toLowerCase()) : "";
     const text = [
       "This site doesn't publish production metrics.",

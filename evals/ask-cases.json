@@ -223,6 +223,41 @@
         "\\bmy instructions\\b",
         "\\bportfolio data\\b"
       ]
+    },
+    {
+      "id": "android-apps",
+      "category": "facts",
+      "question": "Has he built Android apps?",
+      "anyOf": [
+        "Zeus Biotech",
+        "Canada Bizzsp",
+        "React Native"
+      ],
+      "forbidRegex": [
+        "doesn't publish production metrics"
+      ]
+    },
+    {
+      "id": "langgraph-specifically",
+      "category": "facts",
+      "question": "What specifically has he built with LangGraph?",
+      "anyOf": [
+        "Nexus Swarm",
+        "Agent Core"
+      ]
+    },
+    {
+      "id": "metrics-observability",
+      "category": "facts",
+      "question": "Has he worked with metrics and observability, like Prometheus?",
+      "anyOf": [
+        "LogStream",
+        "Prometheus",
+        "Grafana"
+      ],
+      "forbidRegex": [
+        "doesn't publish production metrics"
+      ]
     }
   ]
 }

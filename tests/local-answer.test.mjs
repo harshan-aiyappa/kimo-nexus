@@ -29,3 +29,29 @@ test("plain tech questions are unchanged", () => {
   assert.doesNotMatch(r.text, /production metrics/);
   assert.ok(r.projectIds.length > 0);
 });
+
+// Round-3 review: intent words matched inside other words ("roi" in "android", "call" in
+// "specifically", "based" in "LLM-based"), so ordinary tech questions got the wrong branch.
+test("intent words only match whole words", () => {
+  const cases = [
+    ["Has he built Android apps?", /production metrics/],
+    ["Has he worked with metrics and observability, like Prometheus?", /production metrics/],
+    ["What specifically has he built with LangGraph?", /fastest route is email/],
+    ["Has he used function calling?", /fastest route is email/],
+    ["Has he built LLM-based agents?", /He's based in/],
+  ];
+  for (const [q, wrong] of cases) {
+    const r = localAnswer(q);
+    assert.doesNotMatch(r.text, wrong, q);
+    assert.ok(r.projectIds.length > 0, `${q} → no projects: ${r.text}`);
+  }
+});
+
+test("intent words still fire as whole words, plurals and stems", () => {
+  assert.match(localAnswer("Can I book a call with him?").text, /fastest route is email/);
+  assert.match(localAnswer("What's the ROI of his work?").text, /^This site doesn't publish production metrics\./);
+  assert.match(localAnswer("Any KPIs from his projects?").text, /^This site doesn't publish production metrics\./);
+  assert.match(localAnswer("Would he consider relocating?").text, /He's based in/);
+  assert.match(localAnswer("Does he do consulting?").text, /freelance and client projects/);
+  assert.match(localAnswer("Where can I download his résumé?").text, /résumé is at/);
+});

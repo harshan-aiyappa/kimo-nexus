@@ -363,7 +363,7 @@ await group("bento", async () => {
   const m = await open(390, "light");
   // The bento holds only what nothing else on the page says: statement, now, the eval strip (full width).
   const tiles = await m.page.evaluate(() => { const g = document.querySelector(".kn-bento"); return { n: g.children.length, eval: Math.round(g.querySelector(".kn-tile--eval").getBoundingClientRect().width), grid: Math.round(g.getBoundingClientRect().width) }; });
-  check("phone: bento is statement, now and a full-width eval strip", tiles.n === 3 && tiles.eval === tiles.grid, JSON.stringify(tiles));
+  check("phone: About is the statement and a full-width eval strip", tiles.n === 2 && tiles.eval === tiles.grid, JSON.stringify(tiles));
   await m.page.locator(".kn-island-ask").click();
   await m.page.waitForTimeout(400);
   const inp = await m.page.evaluate(() => { const i = document.querySelector("[role=dialog] input, [role=dialog] textarea"); return i ? Math.round(i.getBoundingClientRect().bottom) : null; });

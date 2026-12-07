@@ -27,6 +27,11 @@ function tracePath(lock: number, t: number) {
  * hero reveal. ~1.6s total, once per session, click/key to skip, skipped under reduced motion.
  * The page renders underneath the whole time (nothing waits on it but the hero headline).
  */
+/** Releases the CSS hero entrance, which html:not([data-intro]) holds (globals.css). */
+const release = () => {
+  if (!document.documentElement.hasAttribute("data-intro")) document.documentElement.setAttribute("data-intro", "done");
+};
+
 export function IntroLoader({ onDone }: { onDone: () => void }) {
   const [show, setShow] = useState(true);
   const [count, setCount] = useState(0);
@@ -47,6 +52,7 @@ export function IntroLoader({ onDone }: { onDone: () => void }) {
     if (seen || reduce) {
       const id = requestAnimationFrame(() => {
         setShow(false);
+        release();
         doneRef.current();
       });
       return () => cancelAnimationFrame(id);
@@ -69,6 +75,7 @@ export function IntroLoader({ onDone }: { onDone: () => void }) {
       document.body.style.overflow = prevOverflow;
       setCount(100);
       setShow(false);
+      release();
       doneRef.current();
     };
     const tick = (now: number) => {
