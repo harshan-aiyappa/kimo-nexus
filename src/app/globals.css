@@ -674,11 +674,18 @@ textarea.kn-field { resize: vertical; min-height: 110px; }
 .kn-footer { position: relative; z-index: 2; border-top: 1px solid var(--hairline); padding-top: 32px; overflow: hidden; }
 .kn-footer-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px 24px; font-size: 13px; color: var(--muted); }
 .kn-footer-row button { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; color: var(--ink); background: transparent; border: 1px solid var(--hairline); border-radius: 999px; padding: 8px 15px; min-height: 44px; cursor: pointer; }
-.kn-wordmark { display: block; margin: clamp(24px, 4vw, 48px) 0 -0.16em; font-family: var(--fd); font-weight: 600; font-size: clamp(4rem, 19.5vw, 19rem); line-height: .82; letter-spacing: -.075em; text-align: center; user-select: none; white-space: nowrap; background: linear-gradient(180deg, color-mix(in srgb, var(--ink) 14%, transparent), transparent 85%), var(--grad); background-blend-mode: normal; -webkit-background-clip: text; background-clip: text; color: transparent; opacity: .22; }
-/* Glyphs mid-decode: the wordmark's transparent, gradient-clipped text would hide them, so they
-   paint in the accent, clipped to the letter's own box (the shade glyphs come from a fallback font
-   with a taller cell), and settle into the faded wordmark as each letter locks. */
-.kn-wordmark-enc { color: var(--accent); -webkit-text-fill-color: var(--accent); overflow: clip; vertical-align: top; }
+/* Pen-drawn SVGs (ui/usePenDraw.ts: the footer signature, the nav monogram). Strokes are
+   pathLength 1, so a dash of 1 with offset 1 hides one fully; each draws after its own --at for
+   --dur. Hidden strokes use visibility rather than a dash gap, so their round caps don't leave dots
+   before the pen gets there. */
+.kn-pen[data-state="armed"] path, .kn-pen[data-state="signing"] path { stroke-dasharray: 1 2; stroke-dashoffset: 1; visibility: hidden; }
+.kn-pen[data-state="signing"] path { animation: kn-pen var(--dur) linear var(--at) forwards; }
+@keyframes kn-pen { from { visibility: visible; stroke-dashoffset: 1; } to { visibility: visible; stroke-dashoffset: 0; } }
+.kn-sig { display: block; width: min(100%, 680px); height: auto; margin: clamp(16px, 3vw, 32px) auto clamp(24px, 4vw, 48px); color: var(--ink); overflow: visible; -webkit-tap-highlight-color: transparent; }
+.kn-sig[data-state] { cursor: pointer; }
+.kn-sig .sig-base { stroke: url(#kn-sig-fade); }
+.kn-sig .sig-tick { stroke: var(--accent); }
+.kn-sig[data-state="signing"] .sig-base { animation-timing-function: cubic-bezier(.3, .2, .3, 1); }
 
 /* ================================================================
    Modal / palette / assistant
@@ -752,6 +759,7 @@ textarea.kn-field { resize: vertical; min-height: 110px; }
   .kn-track > div { flex-wrap: wrap; row-gap: 14px; }
   .kn-track [aria-hidden="true"] { display: none; }
   .kn-cursor { display: none !important; }
+  .kn-pen path { animation: none !important; visibility: visible !important; stroke-dasharray: none !important; }
   ::view-transition-new(root), ::view-transition-old(root) { animation: none !important; }
 }
 
