@@ -62,6 +62,9 @@ FACTS = [
 # listed with no project behind it (removed 2026-12-07); take it off this list only
 # when there is real work to point at.
 LEAKS = ["benchmarked before quoting", "~4.5", "45+", "Download PDF", "Theme", "Kubernetes"]
+# Same rule, matched as whole words because the letters hide inside ordinary words ("laws", "draws").
+# "AWS" was a skills-list entry with no work behind it (removed 2026-12-07).
+WORD_LEAKS = ["AWS"]
 
 SECTIONS = ["SUMMARY", "EXPERIENCE", "SKILLS", "EDUCATION", "PROJECTS"]
 
@@ -118,6 +121,7 @@ def audit(path: Path) -> list[str]:
         fails.append(f"facts missing: {missing}")
 
     leaked = [l for l in LEAKS if l.lower() in low]
+    leaked += [w for w in WORD_LEAKS if re.search(rf"\b{re.escape(w.lower())}\b", low)]
     if leaked:
         fails.append(f"leaked strings: {leaked}")
 

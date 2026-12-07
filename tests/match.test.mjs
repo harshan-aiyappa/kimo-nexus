@@ -25,8 +25,8 @@ test("everyday words don't become tech terms", () => {
 });
 
 test("a skill that is only listed is weaker than project evidence", () => {
-  const aws = matchJD(JD).matched.find((m) => m.term === "AWS");
-  assert.equal(aws?.strength, "listed");
+  const ci = matchJD(`${JD} You own the CI/CD pipeline.`).matched.find((m) => m.term === "CI/CD");
+  assert.equal(ci?.strength, "listed");
   const kafka = matchJD(JD).matched.find((m) => m.term === "Kafka");
   assert.equal(kafka?.strength, "strong");
   assert.ok(kafka.evidence.some((e) => e.kind === "project" && e.label === "DataQuarantine"));
@@ -61,8 +61,10 @@ test("a project's category counts as evidence", () => {
 
 // Kubernetes was listed with no project behind it and came off the site (2026-12-07):
 // a JD that asks for it must show it as a gap, not as a listed skill.
-test("Kubernetes is a gap, not a claimed skill", () => {
+test("Kubernetes and AWS are gaps, not claimed skills", () => {
   const r = matchJD(JD);
-  assert.ok(r.gaps.some((g) => g.term === "Kubernetes"), JSON.stringify(r.gaps));
-  assert.ok(!r.matched.some((m) => m.term === "Kubernetes"));
+  for (const term of ["Kubernetes", "AWS"]) {
+    assert.ok(r.gaps.some((g) => g.term === term), `${term} should be a gap: ${JSON.stringify(r.gaps)}`);
+    assert.ok(!r.matched.some((m) => m.term === term), `${term} should not be matched`);
+  }
 });

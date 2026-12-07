@@ -73,7 +73,7 @@ export const services = {
     { icon: "cpu", title: "AI & Agents", desc: "LangGraph and agentic pipelines, RAG, LLM integration, and voice (TTS/ASR) and NLP built for production." },
     { icon: "network", title: "Distributed Systems", desc: "Event-driven services, Kafka, gRPC, sagas, and high-throughput data flows that stay consistent under load." },
     { icon: "layers", title: "Full-Stack Product", desc: "React, Next.js, TypeScript with Node/FastAPI behind — from design system to deployed product." },
-    { icon: "server", title: "Infra & Cloud", desc: "Docker, AWS and Azure, CI/CD, and the observability that keeps it all honest in production." },
+    { icon: "server", title: "Infra & Cloud", desc: "Docker, Azure and Vercel, CI/CD, and the observability that keeps it all honest in production." },
   ],
   // Freelance / client work, written as capabilities. Each offer is backed by work elsewhere on this
   // site (projects, Experience), so nothing here claims more than the rest of the page shows.
@@ -90,7 +90,7 @@ export const services = {
       { title: "AI solutions", desc: "Assistants and RAG over your own documents, voice agents, LLM features inside an existing product, and workflow automation." },
       { title: "Web apps", desc: "Next.js and React front ends with a Node.js or FastAPI backend, from dashboards to customer-facing products." },
       { title: "Mobile apps", desc: "Cross-platform React Native apps for iOS and Android, sharing one backend and one API with the web app." },
-      { title: "Backend & cloud", desc: "APIs, data pipelines, and Docker and AWS deployments, with the monitoring to run them." },
+      { title: "Backend & cloud", desc: "APIs, data pipelines, and Docker and Azure deployments, with the monitoring to run them." },
     ],
     note: "In Bangalore or Mysore, coffee works. Anywhere else, a video call does.",
     cta: "Let's talk over coffee",
@@ -108,9 +108,9 @@ export const skills = {
     { label: "AI / LLM", items: ["LangGraph", "LangChain", "PydanticAI", "MCP", "RAG", "OpenAI", "Claude", "Gemini", "Ollama", "vLLM", "ChromaDB", "SpaCy", "Presidio", "NumPy"] },
     { label: "Voice & Realtime", items: ["Faster-Whisper", "LiveKit", "Deepgram", "ElevenLabs", "Kokoro", "WebRTC", "Web Speech API", "WebSockets", "SSE"] },
     { label: "Data", items: ["PostgreSQL", "pgvector", "TimescaleDB", "MongoDB", "MySQL", "Redis", "Kafka", "ClickHouse", "CockroachDB", "Neo4j", "NATS", "RabbitMQ", "MinIO", "Airflow"] },
-    { label: "DevOps / Cloud", items: ["Docker", "AWS", "Azure", "GitHub Actions", "Git", "Keycloak", "Varnish", "Grafana", "Prometheus", "OpenTelemetry", "Go · GraphQL"] },
+    { label: "DevOps / Cloud", items: ["Docker", "Azure", "GitHub Actions", "Git", "Keycloak", "Varnish", "Grafana", "Prometheus", "OpenTelemetry", "Go · GraphQL"] },
   ],
-  marquee: ["React", "Next.js", "TypeScript", "Node.js", "Python", "FastAPI", "LangChain", "Claude", "Faster-Whisper", "Kafka", "Docker", "AWS", "PostgreSQL", "Redis", "Go", "gRPC", "LangGraph", "LiveKit"],
+  marquee: ["React", "Next.js", "TypeScript", "Node.js", "Python", "FastAPI", "LangChain", "Claude", "Faster-Whisper", "Kafka", "Docker", "Azure", "PostgreSQL", "Redis", "Go", "gRPC", "LangGraph", "LiveKit"],
 } as const;
 
 export const experience = {
