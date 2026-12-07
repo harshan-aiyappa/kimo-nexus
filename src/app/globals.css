@@ -414,7 +414,7 @@ html.dark .kn-portrait { filter: grayscale(1) contrast(1.04) brightness(1.04); }
    03 Work — gallery + archive
    ================================================================ */
 .kn-gallery-pin { position: relative; }
-.kn-gallery-sticky { position: sticky; top: 0; height: 100dvh; display: flex; flex-direction: column; justify-content: flex-start; padding-top: clamp(80px, 10vh, 100px); overflow: hidden; }
+.kn-gallery-sticky { position: sticky; top: 0; height: 100dvh; display: flex; flex-direction: column; justify-content: flex-start; padding-top: clamp(80px, 10vh, 100px); overflow: hidden; overflow: clip; }
 .kn-gallery-track { display: flex; gap: clamp(14px, 1.6vw, 24px); will-change: transform; }
 .kn-gallery-strip { display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 6px; margin: 0 calc(-1 * var(--gutter)); padding-left: var(--gutter); padding-right: var(--gutter); scroll-padding-left: var(--gutter); }
 .kn-gcard { position: relative; flex: 0 0 clamp(280px, 82vw, 560px); scroll-snap-align: start; border: 1px solid var(--hairline); border-radius: var(--r-panel); background: var(--surface); overflow: hidden; cursor: pointer; text-align: left; color: inherit; padding: 0; font: inherit; display: flex; flex-direction: column; transition: border-color .35s; }

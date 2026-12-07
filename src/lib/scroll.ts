@@ -19,3 +19,14 @@ export function scrollToId(id: string) {
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   window.scrollTo({ top: window.scrollY + el.getBoundingClientRect().top - 16, behavior: reduce ? "auto" : "smooth" });
 }
+
+/** Scroll the page to an absolute Y (through Lenis when it runs, so it stays in sync). */
+export function scrollToY(y: number) {
+  if (typeof window === "undefined") return;
+  if (lenis) {
+    lenis.scrollTo(y, { duration: 0.6, force: true });
+    return;
+  }
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  window.scrollTo({ top: y, behavior: reduce ? "auto" : "smooth" });
+}
