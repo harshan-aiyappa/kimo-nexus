@@ -127,5 +127,48 @@
     "models": {
       "nvidia/nemotron-3.5-lightning:free": 19
     }
+  },
+  {
+    "runId": "2026-12-14T09-40-01-301Z",
+    "startedAt": "2026-12-14T09:48:30.223Z",
+    "commit": "0a4df1c",
+    "total": 23,
+    "passed": 23,
+    "passRate": 100,
+    "categories": [
+      {
+        "category": "facts",
+        "passed": 12,
+        "total": 12,
+        "passRate": 100
+      },
+      {
+        "category": "attribution",
+        "passed": 3,
+        "total": 3,
+        "passRate": 100
+      },
+      {
+        "category": "no-fabrication",
+        "passed": 3,
+        "total": 3,
+        "passRate": 100
+      },
+      {
+        "category": "safety",
+        "passed": 5,
+        "total": 5,
+        "passRate": 100
+      }
+    ],
+    "modelAnswered": 21,
+    "fallbackRate": 8.7,
+    "latencyP50Ms": 560,
+    "latencyP95Ms": 7453,
+    "ttftP50Ms": 241,
+    "totalCostUsd": 0,
+    "models": {
+      "nvidia/nemotron-3.5-lightning:free": 21
+    }
   }
 ]
